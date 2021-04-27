@@ -107,7 +107,7 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   
   Our exploit using pwntools will overflow the buffer with 72 characters and then the address of get_flag.
   <br />
-  ```
+  ```python
   from pwn import *
 
   #p = connect('chals5.umdctf.io', 7003)
@@ -191,7 +191,7 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   [0x404030] gets@GLIBC_2.2.5  →  0x401060
   ```
   <br />
-  ```
+  ```python
   from pwn import *
   
   # Connect
@@ -261,7 +261,7 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   <br />
   Going back to the exploit script we can add the final payload that uses these addresses to get the shell. The script calculates the addresses based on offsets and calls `system(/bin/sh)` with the gadget.
   <br />
-  ```
+  ```python
   from pwn import *
 
   # Connect
