@@ -10,15 +10,15 @@ Dreamhack Wargame Web Stage 1 Writeups
 
   We are first greeted with a basic web app that has a few tabs and a login function.
   
-  <img src="/img/DreamhackStage1/Cookie_Home.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Cookie_Home.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
   Looking at the source code we see default credentials for a guest account are commented out.
   
-  <img src="/img/DreamhackStage1/Cookie_Source.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Cookie_Source.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
   Logging in with these we get a message telling us that we aren't admin. Based on the name of the challenge there is a cookie called username with the current value of guest.
   
-  <img src="/img/DreamhackStage1/Cookie_Cookie.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Cookie_Cookie.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
   Change this to admin and we get the flag.
   
@@ -31,7 +31,7 @@ Dreamhack Wargame Web Stage 1 Writeups
   
   This is a fun challenge that just involves clicking a pumpkin 10000 times to eventually reveal the flag.
   
-  <img src="/img/DreamhackStage1/Carve_Home.png" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Carve_Home.png" style="border:2px solid #696969; border-radius:1px" alt="">
    
   I made a simple script for this that just uses the pyautogui library to left click 10000 times at the spot of my curser. A more elaborate way using positioning on the html document is possible but I would rather make my computer unusable for 15 minutes as the program does 10000 clicks.
    
@@ -42,7 +42,7 @@ Dreamhack Wargame Web Stage 1 Writeups
      pyautogui.click()
   ```
    
-  <img src="/img/DreamhackStage1/Carve_10.png" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Carve_10.png" style="border:2px solid #696969; border-radius:1px" alt="">
    
   Once it gets to 0 the flag appears under the pumpkin.
   
@@ -55,11 +55,11 @@ Dreamhack Wargame Web Stage 1 Writeups
 
   This challenge gives us a web app that allows for memos to be uploaded and viewed.
   
-  <img src="/img/DreamhackStage1/Download_Memo.png" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Download_Memo.png" style="border:2px solid #696969; border-radius:1px" alt="">
   
   I made a test memo to see what happened and discovered that they can be read once uploaded using the read function. The syntax for this is `read?name=test`. Instead of reading my own memo I decided to read flag.py to get the flag. This was not the answer but going one directory down let us access the correct file.
   
-  <img src="/img/DreamhackStage1/Download_Flag.png" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Download_Flag.png" style="border:2px solid #696969; border-radius:1px" alt="">
   
   &nbsp;
   &nbsp;
@@ -68,15 +68,15 @@ Dreamhack Wargame Web Stage 1 Writeups
 
   We are first brought to the main page with tabs for xss, memo and flag. 
   
-  <img src="/img/DreamhackStage1/XSS1_Home.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/XSS1_Home.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
   XSS has a script alert 1 present in the url which sends the alert when you load the page. This shows that the website is vulnerable to XSS. 
   
-  <img src="/img/DreamhackStage1/XSS1_XSSPage.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/XSS1_XSSPage.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
   The memo page is the output for the web app. Anything you put into the URL is posted on the content section of the page.
   
-  <img src="/img/DreamhackStage1/XSS1_Memo.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/XSS1_Memo.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
   Looking at the source code we see 2 functions of importance. These are the flag and read_url functions. We can see that in these functions a cookie is created that has the flag. So we need to use XSS to read this cookie to get the flag.
   
@@ -129,7 +129,7 @@ Dreamhack Wargame Web Stage 1 Writeups
 
   This is a simple SQLi challenge that gives a log in page and wants us to get admin access.
   
-  <img src="/img/DreamhackStage1/SQLI_Login.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/SQLI_Login.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
    
   All we have to do is inject `admin"--` into the username section to gain access. Once logged in we have a plain text page with the flag.
   
@@ -142,7 +142,7 @@ Dreamhack Wargame Web Stage 1 Writeups
 
   We are given a get user info function that shows us the information based on 2 users that are in the system. These are admin and guest.
   
-  <img src="/img/DreamhackStage1/Path_GetInfo.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Path_GetInfo.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
   The source code shows us the get_info function which takes in the user input userid and outputs it as the info. 
   
@@ -159,10 +159,10 @@ Dreamhack Wargame Web Stage 1 Writeups
   
   When we enter guest and admin they are assigned to the values of 0 or 1 which handles the output. Any other entry results in undefined which means we cannot look at a file directly.  The solution to this is as simple as changing the file associated with a user in chrome developer tools.
   
-  <img src="/img/DreamhackStage1/Path_Dev.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Path_Dev.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
   Once we refresh the page we get.
   
-  <img src="/img/DreamhackStage1/Path_Flag.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
+  <img src="/assets/images/DreamhackStage1/Path_Flag.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
 
   
