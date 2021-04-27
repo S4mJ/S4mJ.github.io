@@ -95,7 +95,7 @@ analytics:
 # Site Author
 author:
   name             : "Samuel Jones"
-  avatar           : "/assets/square3.png"
+  avatar           : "/assets/Square3.png"
   bio              : "Cyber Security Student and Red Team Consultant."
   location         : "Australia"
   email            : "SamJ72413@gmail.com"
