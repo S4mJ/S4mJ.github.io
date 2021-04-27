@@ -203,7 +203,7 @@ ROPEmporium Challenge Writeups
   <br />
   This offset is based off `rbp` which represents an address at the top of the stack. In order to overwrite `rip` we need to create a payload at the offset of 40.
   
-  ```
+  ```python
   from pwn import *
 
   # Connect
