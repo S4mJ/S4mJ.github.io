@@ -848,3 +848,7 @@ ROPEmporium Challenge Writeups
   print(p.recvall())
   ```
   <br />
+  
+### badchars
+#### 64bit
+#### 32bit
