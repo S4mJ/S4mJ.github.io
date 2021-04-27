@@ -304,7 +304,7 @@ ROPEmporium Challenge Writeups
   <br />
   Adjusting the payload and executing this exploit will get us the flag.
   
-  ```
+  ```python
   from pwn import *
 
   elf = ELF('./ret2win32')
@@ -421,7 +421,7 @@ ROPEmporium Challenge Writeups
   <br />
   I searched for `/bin` here to give me any results that would include commands like ls, cat and sh. We found `/bin/cat flag.txt` and can use this in the exploit. To exploit this program we just need to call system with the correct argument.
    
-  ```
+  ```python
   from pwn import *
 
   # Connect
@@ -466,7 +466,7 @@ ROPEmporium Challenge Writeups
   <br />
   The final payload will be similar to the last one, we just need to replace some addresses.
   
-  ```
+  ```python
   from pwn import *
 
   # Connect
@@ -582,7 +582,7 @@ ROPEmporium Challenge Writeups
   
   We can now construct a payload that calls each function with the required arguments using the `pop rdi ; pop rsi ; pop rdx ; ret` gadget. THe required arguments for this challenge are found in the challenge description and are as follows. `callme_one(0xdeadbeef, 0xcafebabe, 0xd00df00d)`. As this is a 64bit binary each one will need to be repeated twice. 
   
-  ```
+  ```python
   from pwn import *
 
   # Connect
@@ -676,7 +676,7 @@ ROPEmporium Challenge Writeups
   <br />
   We can construct our exploit in the same way as before and with these new addresses.
   
-  ```
+  ```python
   from pwn import *
 
   # Connect
@@ -814,7 +814,7 @@ ROPEmporium Challenge Writeups
   <br />
   Among other address spaces we see several blocks of memory, one of which is 1000 bytes long and can be written to. To be safe we will use the `0x601500` address to prevent any accidental results. The final payload can now be constructed.
   
-  ```
+  ```python
   from pwn import *
 
   # Connect
