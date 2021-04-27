@@ -95,7 +95,7 @@ analytics:
 # Site Author
 author:
   name             : "Samuel Jones"
-  avatar           : # path of avatar image, e.g. "/assets/images/bio-photo.jpg"
+  avatar           : "/assets/images/square3.png"
   bio              : "Cyber Security Student and Red Team Consultant."
   location         : "Australia"
   email            : "SamJ72413@gmail.com"
@@ -105,7 +105,7 @@ author:
       # url: "mailto:SamJ72413@email.com"
     - label: "Website"
       icon: "fas fa-fw fa-link"
-      url: "https://samueldjones.com"
+      # url: "https://samueldjones.com"
     - label: "Twitter"
       icon: "fab fa-fw fa-twitter-square"
       url: "https://twitter.com/s001_j"
@@ -218,7 +218,7 @@ plugins:
   - jekyll-paginate
   - jekyll-sitemap
   - jekyll-gist
-  - jekyll-feed
+  - jekyll-
   - jekyll-include-cache
 
 # mimic GitHub Pages with --safe
