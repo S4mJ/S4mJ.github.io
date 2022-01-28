@@ -12,6 +12,7 @@ WaTF Bank Writeup
   
   <img src="/assets/images/WaTF/MainPage.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
+  
   &nbsp;
   &nbsp;
 
