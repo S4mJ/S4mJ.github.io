@@ -8,7 +8,9 @@ WaTF Bank Writeup
 
 ### Improper Access Control
 
-
+  The Account Summary function can be exploited by intercepting a request sent from your phone to the server and altering the parameters.
+  
+  
 
 ###
 
