@@ -10,7 +10,10 @@ WaTF Bank Writeup
 
   The Account Summary function can be exploited by intercepting a request sent from your phone to the server and altering the parameters.
   
+  <img src="/assets/images/WaTF/MainPage.PNG" style="border:2px solid #696969; border-radius:1px" alt="">
   
+  &nbsp;
+  &nbsp;
 
 ###
 
