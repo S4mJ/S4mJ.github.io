@@ -22,7 +22,7 @@ title                    : "16cores"
 title_separator          : "-"
 subtitle                 : # site tagline that appears below site title in masthead
 name                     : "16cores"
-description              : "The home of mediocre writeups and useless guides."
+description              : "A nice and easy casual Cyber Security Blog."
 url                      : # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
 baseurl                  : # the subpath of your site, e.g. "/blog"
 repository               : # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
