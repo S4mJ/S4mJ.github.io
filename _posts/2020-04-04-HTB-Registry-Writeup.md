@@ -1,4 +1,9 @@
-HackTheBox Registry Writeup
+---
+layout: single
+title: "HTB: Registry"
+tags: ["Hack The Box"]
+---
+Registry was one of my favourite machines because it challenged me to think differently about firewall restrictions.
 
 # Overview
   
