@@ -1,4 +1,9 @@
-HackTheBox Forest Writeup
+---
+layout: single
+title: "HTB: Forest"
+tags: ["Hack The Box"]
+---
+Forest gave me an opportunity to explore Active Directory account misconfigurations and NTLM relay in a lab environment.
 
 # Overview
   
