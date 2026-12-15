@@ -1,4 +1,9 @@
-This guide was created to provide a guide of what I have been doing when starting a new HackTheBox machine.
+---
+layout: single
+title: "Basic Nmap Scans"
+tags: ["Cybersecurity"]
+---
+This guide documents the Nmap scanning workflow I used when starting a new Hack The Box machine.
 
 # Overview
   This guide was created to help anyone who may want to get into HackTheBox hacking.
