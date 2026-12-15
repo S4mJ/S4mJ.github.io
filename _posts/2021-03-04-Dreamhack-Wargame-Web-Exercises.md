@@ -2,6 +2,10 @@
 layout: single
 title: "Dreamhack Wargame: Web Exercises"
 tags: [CTF]
+redirect_from:
+  - /Dreamhack-Wargame-Web-Exercises-Stage-1/
+  - /Dreamhack-Wargame-Web-Exercises-Stage-2/
+  - /Dreamhack-Wargame-Web-Exercises-Stage-3/
 archive_note: "Original notes from an authorised training lab. Tool versions and challenge environments may have changed."
 ---
 A collection of my original Dreamhack web challenge notes, organised by stage.
