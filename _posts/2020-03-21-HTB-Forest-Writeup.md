@@ -10,7 +10,7 @@ Forest gave me an opportunity to explore Active Directory account misconfigurati
 
   ![](/assets/images/HTBForest/Forest.PNG)
 
-  As a general overview this box provided me with an opportunity to explore some common exploits using user account misconfiguration and NTLM Relay attacks whilst reinforcing my prior knowledge using tools like nmap and enum4linux.
+  The lab also reinforced my familiarity with Nmap and enum4linux.
 
 ## Information Gathering
 
