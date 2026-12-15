@@ -1,4 +1,9 @@
-ROPEmporium Challenge Writeups
+---
+layout: single
+title: "ROPEmporium Challenge Writeups"
+tags: ["Binary exploitation"]
+---
+These are my notes from learning return-oriented programming through the 32-bit and 64-bit ROPEmporium challenges.
 
 ## Overview
   
