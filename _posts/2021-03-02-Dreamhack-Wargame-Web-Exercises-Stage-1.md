@@ -1,4 +1,9 @@
-Dreamhack Wargame Web Stage 1 Writeups
+---
+layout: single
+title: "Dreamhack Wargame: Web Stage 1"
+tags: ["CTF"]
+---
+My notes from working through the first stage of Dreamhack's web challenges.
 
 ## Overview
   
