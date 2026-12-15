@@ -42,6 +42,12 @@ for p,a in custom.items():
         if not dest.exists(): issues.append(f'{p.relative_to(root)}: missing {link}')
         elif u.fragment and dest.resolve() in pages and unquote(u.fragment) not in pages[dest.resolve()].ids:
             issues.append(f'{p.relative_to(root)}: missing anchor {link}')
+for stage in (1, 2, 3):
+    redirect = root / f'Dreamhack-Wargame-Web-Exercises-Stage-{stage}/index.html'
+    if not redirect.exists() or 'Dreamhack-Wargame-Web-Exercises/' not in redirect.read_text(encoding='utf-8'):
+        issues.append(f'Missing Dreamhack stage {stage} redirect')
+if not (root / 'sitemap.xml').exists():
+    issues.append('Missing sitemap')
 print(f'Checked {len(custom)} custom HTML pages')
 for issue in issues: print(issue)
 sys.exit(bool(issues))
