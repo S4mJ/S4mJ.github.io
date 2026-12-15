@@ -21,7 +21,10 @@ jobs:
           test -f _site/writing/index.html
           test -f _site/assets/js/jj.js
           test -f _site/assets/css/jj.css
+      - name: Validate rendered HTML and internal links
+        run: python3 .github/check_preview.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: website-preview
           path: _site/
