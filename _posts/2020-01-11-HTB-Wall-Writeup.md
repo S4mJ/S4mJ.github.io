@@ -7,7 +7,7 @@ archive_note: "Original notes from an authorised training lab. Tool versions and
 My writeup of Wall, a medium-difficulty Linux machine on Hack The Box.
 
 ## Overview
-  This is a writeup of the Hack The Box machine wall.
+  Lab details:
   OS : Linux
   IP : 10.10.10.157
   Difficulty : Medium
