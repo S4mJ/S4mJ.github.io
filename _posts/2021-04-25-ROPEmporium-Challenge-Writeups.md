@@ -2,13 +2,14 @@
 layout: single
 title: "ROPEmporium Challenge Writeups"
 tags: ["Binary exploitation"]
+archive_note: "Original notes from an authorised training lab. Tool versions and challenge environments may have changed."
 ---
 These are my notes from learning return-oriented programming through the 32-bit and 64-bit ROPEmporium challenges.
 
 ## Overview
-  
+
   Writeups for some of the ROPEmporium challenges that I completed whilst learning about Return Oriented Programming. The writeup includes 32 and 64 bit versions for ret2win, split, callme, write and badchars.
-  
+
 ## ROPEmporium Challenges
 
 ### ret2win
@@ -16,8 +17,8 @@ These are my notes from learning return-oriented programming through the 32-bit 
   Ret2win is a basic challenge that involves overwriting a return address with the address of the win function.
 
 #### 64bit
-  
-  Running checksec allows us to verify the architecture and discover any other security measures. 
+
+  Running checksec allows us to verify the architecture and discover any other security measures.
   <br />
   ```
   > checksec ret2win
@@ -31,7 +32,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   Checksec tells us that it's a 64bit binary. We can get more information with gdb to see the available functions and disassembled code.
-  
+
   ```
   gef➤  info function
 
@@ -59,7 +60,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   Gdb shows us the main, pwnme and ret2win functions. Disassembling these gives us the function calls and where they are used in the program.
-  
+
   ```
   gef➤  disass main
 
@@ -133,7 +134,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   Main and pwnme are used already, but we need access to ret2win. The solution here is to overflow the buffer by finding the offset and replacing the return address with the address of the function. We will find the offset using pattern create in GDB.
-  
+
   ```
   gef➤  pattern create 50
    
@@ -207,7 +208,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   This offset is based off `rbp` which represents an address at the top of the stack. In order to overwrite `rip` we need to create a payload at the offset of 40.
-  
+
   ```python
   from pwn import *
 
@@ -229,11 +230,11 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   Running this exploit will print out the contents of the flag file as instructed by the ret2win function.
-  
+
 #### 32bit
 
   Checksec:
-  
+
   ```
   > checksec ret2win32
   
@@ -245,8 +246,8 @@ These are my notes from learning return-oriented programming through the 32-bit 
     PIE:      No PIE (0x8048000)
   ```
   <br />
-  This challenge file is identical to the last only it's now in 32bit. The functions remain the same when disassembled so we only need to adjust the exploit to work with the new binary. The main change will come from the offset which will be found using pattern create and pattern offset. 
-  
+  This challenge file is identical to the last only it's now in 32bit. The functions remain the same when disassembled so we only need to adjust the exploit to work with the new binary. The main change will come from the offset which will be found using pattern create and pattern offset.
+
   ```
   gef➤  pattern create 50
   
@@ -308,7 +309,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   Adjusting the payload and executing this exploit will get us the flag.
-  
+
   ```python
   from pwn import *
 
@@ -328,13 +329,13 @@ These are my notes from learning return-oriented programming through the 32-bit 
   <br />
 
 ### split
-  
-  Basic ROP challenge that requires the use of gadgets to call a function with a desirable parameter. 
+
+  Basic ROP challenge that requires the use of gadgets to call a function with a desirable parameter.
 
 #### 64bit
 
   Checksec:
-  
+
   ```
   > checksec split
   
@@ -346,8 +347,8 @@ These are my notes from learning return-oriented programming through the 32-bit 
     PIE:      No PIE (0x400000)
   ```
   <br />
-  Check shows us the current security protections and that it is 64 bit. We can take a look at gdb to find some information on the functions. Most of them will be the same as prior challenges. 
-  
+  Check shows us the current security protections and that it is 64 bit. We can take a look at gdb to find some information on the functions. Most of them will be the same as prior challenges.
+
   ```
   gef➤  info functions
 
@@ -375,7 +376,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   The main difference here is the usefulFunction function that we can disassemble for more information.
-  
+
   ```
   gef➤  disass usefulFunction
   
@@ -391,7 +392,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   We see a system call here and some value being put into edi. We can call this system call using a rop gadget. We just need something to pass into it as an argument.
-  
+
   ```
   > ROPgadget --binary split
   
@@ -405,7 +406,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   We will use the pop rdi gadget in this exploit. Next we will find a string to use as the argument.
-  
+
   ```
   gef➤  search-pattern /bin/
   
@@ -425,7 +426,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   I searched for `/bin` here to give me any results that would include commands like ls, cat and sh. We found `/bin/cat flag.txt` and can use this in the exploit. To exploit this program we just need to call system with the correct argument.
-   
+
   ```python
   from pwn import *
 
@@ -452,11 +453,11 @@ These are my notes from learning return-oriented programming through the 32-bit 
   print(p.recvall())
    ```
    <br />
-   
+
 #### 32bit
 
   The 32bit version is very similar do 64bit but does not require a ROP gadget to call `system` and `/bin/cat flag.txt`. As was done with 64bit we will find the system address with `info functions` and the address of `/bin/cat flag.txt` with a pattern search.
-  
+
   ```
   gef➤  search-pattern "/bin"
   
@@ -470,7 +471,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   The final payload will be similar to the last one, we just need to replace some addresses.
-  
+
   ```python
   from pwn import *
 
@@ -494,15 +495,15 @@ These are my notes from learning return-oriented programming through the 32-bit 
   print(p.recvall())
   ```
   <br />
-  
+
 ### callme
-  
+
   Requires a ROP chain that allows you to call 3 functions in a specific order.
 
 #### 64bit
 
   The 64bit version of the challenge requires the user to call 3 functions in the correct order to get the flag. Most of the functions remain the same as previous ROPEmporium challenges except for usefulFunction and not usefulGadget.
-  
+
   ```
   gef➤  info functions
   
@@ -564,14 +565,14 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   We can assume that the order of usefulFunction is incorrect and that we need to call each function ourselves in the order of 1, 2 and 3. We can start by getting the address of each callme function as well as the ROP gadget.
-  
+
   ```
   callme_one = 0x400720
   callme_two = 0x400740
   callme_three = 0x4006f0
   ```
   <br />
-  
+
   ```
   > ROPgadget --binary callme
   
@@ -584,9 +585,9 @@ These are my notes from learning return-oriented programming through the 32-bit 
   0x00000000004009a1 : pop rsi ; pop r15 ; ret
   ```
   <br />
-  
-  We can now construct a payload that calls each function with the required arguments using the `pop rdi ; pop rsi ; pop rdx ; ret` gadget. THe required arguments for this challenge are found in the challenge description and are as follows. `callme_one(0xdeadbeef, 0xcafebabe, 0xd00df00d)`. As this is a 64bit binary each one will need to be repeated twice. 
-  
+
+  We can now construct a payload that calls each function with the required arguments using the `pop rdi ; pop rsi ; pop rdx ; ret` gadget. THe required arguments for this challenge are found in the challenge description and are as follows. `callme_one(0xdeadbeef, 0xcafebabe, 0xd00df00d)`. As this is a 64bit binary each one will need to be repeated twice.
+
   ```python
   from pwn import *
 
@@ -630,11 +631,11 @@ These are my notes from learning return-oriented programming through the 32-bit 
   print(p.recvall())
   ```
   <br />
-  
+
 #### 32bit
 
   The 32bit version of this challenge is identical to 64bit, but uses different addresses for the callme functions and the ROP gadget. We can get the new callme addresses with gdb and the ROP gadget with ROPgadget.
-  
+
   ```
   gef➤  info functions
   
@@ -667,7 +668,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   0x08048804  _fini
   ```
   <br />
-  
+
   ```
   > ROPgadget --binary callme32
   
@@ -680,7 +681,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   We can construct our exploit in the same way as before and with these new addresses.
-  
+
   ```python
   from pwn import *
 
@@ -721,7 +722,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   print(p.recvall())
   ```
   <br />
-  
+
 ### write4
 
   Write4 is a challenge that involves writing some data into memory and using it as the argument of a function.
@@ -729,7 +730,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
 #### 64bit
 
   The first thing for this challenge will be to look at gdb to see what functions are available and what goes on inside them.
-  
+
   ```
   gef➤  info functions
   
@@ -784,7 +785,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   For this challenge we will use print_file to print out a file which in this case will be flag.txt. We just need to figure out how to get flag.txt into memory so that it can be used as an argument. Inside usefulGadgets we see a mov instruction that can be used to put the string into memory. We can find more useful instructions with ROPgadget.
-  
+
   ```
   > ROPgadget --binary write4
   
@@ -804,7 +805,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   In this challenge the useful gadgets include `pop r14 ; pop r15 ; ret`, `pop rdi ; ret` and `mov qword ptr [r14], r15 ; ret`. Using these gadgets will allow us to start by putting any value into r14 and r15. In this case that will be an address in memory we have write access to and 8 bytes that spell out `flag.txt`. With r14 and r15 containing these, we can use the mov gadget to save `flag.txt` into the r14 memory address. The last step before actually constructing the exploit is to find a writeable section of memory.
-  
+
   ```
   gef➤  info proc map
 
@@ -818,7 +819,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   ```
   <br />
   Among other address spaces we see several blocks of memory, one of which is 1000 bytes long and can be written to. To be safe we will use the `0x601500` address to prevent any accidental results. The final payload can now be constructed.
-  
+
   ```python
   from pwn import *
 
@@ -853,7 +854,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
   print(p.recvall())
   ```
   <br />
-  
+
 ### badchars
 #### 64bit
 #### 32bit
