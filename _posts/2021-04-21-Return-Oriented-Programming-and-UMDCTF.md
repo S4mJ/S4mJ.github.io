@@ -8,7 +8,7 @@ My first post on binary exploitation explores return-oriented programming throug
 
 ## Overview
 
-  This is my first pwn related post that goes over the basics of return-oriented programming with two challenges from UMDCTF.
+  This was my introduction to return-oriented programming (ROP) in a CTF setting.
 
 ## Return-Oriented Programming
 
