@@ -1,4 +1,9 @@
-Dreamhack Wargame Web Stage 2 Writeups
+---
+layout: single
+title: "Dreamhack Wargame: Web Stage 2"
+tags: ["CTF"]
+---
+Continuing my Dreamhack web challenge series with the second stage.
 
 ## Overview
   
