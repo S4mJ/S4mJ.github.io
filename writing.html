@@ -1,0 +1,6 @@
+---
+layout: jj
+title: Writing
+permalink: /writing/
+---
+<h1>Writing</h1><p>Technical writeups, notes and things I've learned along the way.</p><label for="search">Search articles</label><input id="search" type="search" placeholder="Search titles, topics and summaries"><p id="search-status" class="muted" aria-live="polite"></p><ul class="post-list">{% for post in site.posts %}<li data-post><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time><span class="muted">{{ post.categories | join: ' · ' | escape }} {{ post.tags | join: ' · ' | escape }}</span><p>{{ post.excerpt | strip_html | truncatewords: 35 | escape }}</p></li>{% endfor %}</ul>
