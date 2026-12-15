@@ -1,4 +1,9 @@
-HackTheBox Json writeup
+---
+layout: single
+title: "HTB: Json"
+tags: ["Hack The Box"]
+---
+My writeup of Json, a medium-difficulty Windows machine on Hack The Box.
 
 # Overview
   This is a write up of the HackTheBox machine Json.
