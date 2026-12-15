@@ -1,19 +1,25 @@
-Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
+---
+layout: single
+title: "Return-Oriented Programming and UMDCTF"
+tags: ["Binary exploitation"]
+archive_note: "Original notes from an authorised training lab. Tool versions and challenge environments may have changed."
+---
+My first post on binary exploitation explores return-oriented programming through two UMDCTF challenges.
 
 ## Overview
-  
-  This is my first pwn related post that goes over the basics of return-oriented programming with two challenges from UMDCTF.
-  
+
+  This was my introduction to return-oriented programming (ROP) in a CTF setting.
+
 ## Return-Oriented Programming
 
 ### Intro to ROP
 
-  Return-Oriented programming is an exploitation technique used to execute code on a target system. This technique is required when no memory regions exist that are both writeable and executable. 
-  
+  Return-Oriented programming is an exploitation technique used to execute code on a target system. This technique is required when no memory regions exist that are both writeable and executable.
+
   Basic buffer overflow vulnerabilities allow you to input more characters than the maximum size of the buffer, which allows you to not only fill the buffer but also overwrite any data found beyond it. Typically this includes a return address which can be controlled to point to shellcode if the stack is both writable and executable or, in the case of return-oriented programming, a gadget.
-  
+
   Gadgets are small snippets of assembly code that can be chained together, if you have control of the stack,  to lead to a desierable result. Overwriting the return address with a gadget allows you to control what happens next in the program. In some CTF challenges this may be as simple as calling a function that prints the flag. In more difficult challenges you are required to chain together (ROP Chain) available gadgets to exploit the program. Each gadget will contain one or more instructions followed by `ret`.
-  
+
 ### How it's Exploited
 
   At the end of every function exists a `ret` instruction which takes the address on top of the stack at that point in time and tries to return it. Lets pretend that our stack contains a series of A's and then 4 B's that represent a return address.
@@ -27,9 +33,9 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   ```
   | AAAAAAAAAAAAAAAAAAAA | BBBB | CCCC | DDDD |
   ```
-  <br /> 
+  <br />
   The first function return will use the address of `BBBB` which in this case is the gadget. That instruction moves the stack pointer from `BBBB` to `CCCC`. When the gadget is called the first instruction is `pop rdi`. This pops the top value on the stack off which in this case is `CCCC` and saves it in RDI. The stack pointer moves once again and is now pointing to `DDDD`. The final instruction in the gadget is `ret`. This can be used to point at main again, another gadget (rop chain) or left empty based on what you put in DDDD.
-  
+
   You can use this knowledge to exploit programs that don't contain win functions by using existing sections of code or strings that exist within c libraries. This will be covered in the second challenge writeup.
 
 ## UMDCTF Challenges
@@ -58,9 +64,9 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   The file command gives us basic information on the file. We see that it is 64bit and x86-64. Checksec is a better command that gives us information on the type of attack we need to do. RELRO is a protection that makes the global offset table read only. In this case partial relro means that whilst the GOT table is read only, a Procedure Linkage Table dependent GOT is still writeable. NX stands for no execute and shows that no memory is both writeable and executable. PIE stands for Position Independent Executable. A No Pie application as we have here will tell the loader what virtual memory addresses to use and these will remain static.
 
   Decompiling the binary gives us three functions to play with.
-  
+
   Main:
-  
+
   ```
   int __cdecl main(int argc, const char **argv, const char **envp)
   {
@@ -73,7 +79,7 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   ```
   <br />
   Jump:
-  
+
   ```
   __int64 jump()
   {
@@ -85,7 +91,7 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   ```
   <br />
   Get_flag:
-  
+
   ```
   int get_flag()
   {
@@ -104,7 +110,7 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   ```
   <br />
   In this program, main calls jump which allocates 64 bytes to a buffer and uses gets to take in any user input. We know that we will need to overflow this buffer and the return address to make it point to the address of get_flag. The address of any function in a program can be found by using `info functions` from within GDB.
-  
+
   Our exploit using pwntools will overflow the buffer with 72 characters and then the address of get_flag.
   <br />
   ```python
@@ -128,13 +134,13 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   [*] Stopped process './JNE' (pid 3286)
   b'\nflag{testflag}\n\n'
   ```
-  
+
 ### jumpnotworking
 
-  Jumpnotworking is a much more involved challenge without a win function to get the flag. The main and jump functions are identical to jumpnoteasy so we just need to figure out the ROP chain to exploit it. 
-  
-  This type of challenge requires the attacker to leak the address of a function within a c library which can be used as an offset to calculate the memory locations of a system function and the string `/bin/sh`. 
-  
+  Jumpnotworking is a much more involved challenge without a win function to get the flag. The main and jump functions are identical to jumpnoteasy so we just need to figure out the ROP chain to exploit it.
+
+  This type of challenge requires the attacker to leak the address of a function within a c library which can be used as an offset to calculate the memory locations of a system function and the string `/bin/sh`.
+
   Once again we will use file and checksec to investigate the binary.
   <br />
   ```
@@ -155,7 +161,7 @@ Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
   ```
   <br />
   This file is identical to the previous one in these aspects.
-  
+
   When finding availabile gadgets we use the `ROPgadget` tool to show us all the options. I have only included a block of gadgets that may have some importance in this challenge. In this challenge we only need the `pop rdi ; ret` gadget which we will use to return a system command with the value of `/bin/sh`.
   <br />
   ```

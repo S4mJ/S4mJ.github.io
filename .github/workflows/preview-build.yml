@@ -1,0 +1,36 @@
+name: Preview build
+on:
+  push:
+    branches: [redesign/joblessjeffery]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+      - run: |
+          gem install github-pages --no-document
+          jekyll build --safe --trace
+      - run: |
+          test -f _site/index.html
+          test -f _site/about/index.html
+          test -f _site/writing/index.html
+          test -f _site/assets/js/jj.js
+          test -f _site/assets/css/jj.css
+      - name: Validate rendered HTML and internal links
+        run: python3 .github/check_preview.py
+      - name: Browser smoke tests
+        run: |
+          npm install --no-save --prefix /tmp/site-test playwright
+          /tmp/site-test/node_modules/.bin/playwright install --with-deps chromium
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory _site &
+          NODE_PATH=/tmp/site-test/node_modules node .github/browser-check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-preview
+          path: _site/

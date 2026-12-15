@@ -17,13 +17,13 @@ minimal_mistakes_skin    : "dark" # "air", "aqua", "contrast", "dark", "dirt", "
 future: true
 
 # Site Settings
-locale                   : "en-US"
-title                    : "16cores"
+locale                   : "en-AU"
+title                    : "joblessjeffery"
 title_separator          : "-"
 subtitle                 : # site tagline that appears below site title in masthead
-name                     : "16cores"
-description              : "A nice and easy casual Cyber Security Blog."
-url                      : # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
+name                     : "joblessjeffery"
+description              : "Personal notes on cybersecurity, industrial systems and technology."
+url: "https://samueldjones.com"
 baseurl                  : # the subpath of your site, e.g. "/blog"
 repository               : # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
 teaser                   : # path of fallback teaser image, e.g. "/assets/images/500x300.png"
@@ -97,10 +97,8 @@ analytics:
 # Site Author
 author:
   name             : "Samuel Jones"
-  avatar           : "/assets/images/Square3.png"
   bio              : "Cyber Security Consultant"
   location         : "Australia"
-  email            : "SamJ72413@gmail.com"
   links:
     - label: "Email"
       icon: "fas fa-fw fa-envelope-square"
@@ -220,12 +218,14 @@ plugins:
   - jekyll-paginate
   - jekyll-sitemap
   - jekyll-gist
-  - jekyll-
+
   - jekyll-include-cache
   - jekyll-seo-tag
+  - jekyll-redirect-from
 
 # mimic GitHub Pages with --safe
 whitelist:
+  - jekyll-redirect-from
   - jekyll-paginate
   - jekyll-sitemap
   - jekyll-gist
@@ -283,5 +283,5 @@ defaults:
       comments: # true
       share: #true
       related: #true
-      show_date: true
+      show_date: false
       classes: wide
