@@ -1,4 +1,9 @@
-Intro to Return-Oriented Programming and UMDCTF Challenge Writeups.
+---
+layout: single
+title: "Return-Oriented Programming and UMDCTF"
+tags: ["Binary exploitation"]
+---
+My first post on binary exploitation explores return-oriented programming through two UMDCTF challenges.
 
 ## Overview
   
