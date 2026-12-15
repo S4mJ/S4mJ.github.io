@@ -8,7 +8,7 @@ These are my notes from learning return-oriented programming through the 32-bit 
 
 ## Overview
 
-  Writeups for some of the ROPEmporium challenges that I completed whilst learning about Return Oriented Programming. The writeup includes 32 and 64 bit versions for ret2win, split, callme, write and badchars.
+  These notes cover the 32-bit and 64-bit versions of ret2win, split, callme, write and badchars.
 
 ## ROPEmporium Challenges
 
