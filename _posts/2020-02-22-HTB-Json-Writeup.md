@@ -7,7 +7,7 @@ archive_note: "Original notes from an authorised training lab. Tool versions and
 My writeup of Json, a medium-difficulty Windows machine on Hack The Box.
 
 ## Overview
-  This is a writeup of the Hack The Box machine Json.
+  Lab details:
   OS : Windows
   IP : 10.10.10.158
   Difficulty : Medium
