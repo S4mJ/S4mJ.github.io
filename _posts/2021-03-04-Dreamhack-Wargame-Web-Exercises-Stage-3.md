@@ -1,4 +1,9 @@
-Dreamhack Wargame Web Stage 3 Writeups
+---
+layout: single
+title: "Dreamhack Wargame: Web Stage 3"
+tags: ["CTF"]
+---
+My writeups for the third stage of Dreamhack's web challenges.
 
 ## Overview
   
