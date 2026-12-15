@@ -9,15 +9,11 @@ permalink: /about/
 
 <p class="lead">OT cybersecurity professional, working at the intersection of security and industrial engineering.</p>
 
-I'm based in Perth, Western Australia, and specialise in operational technology (OT) cybersecurity and security engineering.
-
 I'm particularly interested in protecting industrial systems and implementing security controls practically within complex engineering environments.
 
 ## Professional background
 
-I studied Computing at Curtin University, specialising in cybersecurity. Much of my spare time at university went into CTFs, Hack The Box and learning binary exploitation.
-
-My background is in cloud security and security engineering, with some earlier experience in penetration testing. I transitioned from cloud security into OT cybersecurity, where my focus is now on industrial systems, secure architecture and practical security control implementation.
+My background is in cloud security and security engineering, with earlier experience in penetration testing. My current focus is OT cybersecurity, secure architecture and practical security control implementation.
 
 ## What I'm interested in
 
