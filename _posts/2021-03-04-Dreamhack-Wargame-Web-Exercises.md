@@ -12,7 +12,7 @@ My notes from working through the first stage of Dreamhack's web challenges.
 
 ### Overview
 
- Dreamhack is an online Korean collection of challenges from a variety of challenges. I am focusing on the web challenges starting at the stage 1 challenges outlined in this post.
+ Dreamhack is a Korean platform offering a range of security challenges. These notes focus on its web challenges, starting with Stage 1.
 
 ### Challenges
 
