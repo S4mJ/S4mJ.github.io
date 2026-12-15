@@ -15,16 +15,16 @@ My writeup of Json, a medium-difficulty Windows machine on Hack The Box.
 ## Information Gathering
   Running nmap on the target we can see various ports open.
 
-  ![](/img/HTBJson/JsonNmap.PNG)
+  ![](/assets/images/HTBJson/JsonNmap.PNG)
 
 ## Getting User
   Starting on the website we are brought to a login page where we can try the default credentials admin:admin to gain entry.
 
-  ![](/img/HTBJson/JsonLogin.PNG)
+  ![](/assets/images/HTBJson/JsonLogin.PNG)
 
   Intercepting this login request with burpsuite we can see that we find the cookie and bearer values are Base64 encoded strings.
 
-  ![](/img/HTBJson/JsonJSON.PNG)
+  ![](/assets/images/HTBJson/JsonJSON.PNG)
 
   We can see that editing the bearer value outputs a different response so we can then use the ysoserial.net tool for getting RCE.
   I first tested that I could ping myself by using the command
@@ -51,7 +51,7 @@ My writeup of Json, a medium-difficulty Windows machine on Hack The Box.
 
   Running the command ```whoami /priv``` showed us that SeImpersonatePriviledge is enabled.
 
-  ![](/img/HTBJson/JsonWhoami.PNG)
+  ![](/assets/images/HTBJson/JsonWhoami.PNG)
 
   We can therefore try the juicypotato executable for privilege escalation.
 
