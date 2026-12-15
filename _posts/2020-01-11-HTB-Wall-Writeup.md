@@ -15,7 +15,7 @@ My writeup of Wall, a medium-difficulty Linux machine on Hack The Box.
 ## Information Gathering
   When we run an nmap scan on the machine we can see these results
 
-  ![](/img/HTBWall/NMAPScan.png)
+  ![](/assets/images/HTBWall/NMAPScan.png)
 
   Here we can see that both port 22 (SSH) and port 80 (HTTP) are open.
   When we go to the webpage on port 80 we can see the default apache webpage.
@@ -44,7 +44,7 @@ My writeup of Wall, a medium-difficulty Linux machine on Hack The Box.
   Using burp suite we can intercept the traffic and see what happens when you change the GET to POST.
   Send a request to http://10.10.10.157/monitoring and you can see a redirect to a new page.
 
-  ![](/img/HTBWall/BurpSuite.png)
+  ![](/assets/images/HTBWall/BurpSuite.png)
 
   When we go to this new page we can see a centreon log in page.
   The first thing I did was to look attempt to research common credentials for the program as well as testing basic passwords.
@@ -52,7 +52,7 @@ My writeup of Wall, a medium-difficulty Linux machine on Hack The Box.
   Luckily I was able to guess the password (password1) so bruteforce was not necessary.
   When logged in you are brought to this new webpage.
 
-  ![](/img/HTBWall/Centreon.png)
+  ![](/assets/images/HTBWall/Centreon.png)
 
 ## Initial Foothold
   Whilst browsing through the centreon application you will find an area where commands can be executed.
