@@ -23,6 +23,12 @@ jobs:
           test -f _site/assets/css/jj.css
       - name: Validate rendered HTML and internal links
         run: python3 .github/check_preview.py
+      - name: Browser smoke tests
+        run: |
+          npm install --no-save --prefix /tmp/site-test playwright
+          /tmp/site-test/node_modules/.bin/playwright install --with-deps chromium
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory _site &
+          NODE_PATH=/tmp/site-test/node_modules node .github/browser-check.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
