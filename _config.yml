@@ -17,12 +17,12 @@ minimal_mistakes_skin    : "dark" # "air", "aqua", "contrast", "dark", "dirt", "
 future: true
 
 # Site Settings
-locale                   : "en-US"
+locale                   : "en-AU"
 title                    : "joblessjeffery"
 title_separator          : "-"
 subtitle                 : # site tagline that appears below site title in masthead
 name                     : "joblessjeffery"
-description              : "A nice and easy casual Cyber Security Blog."
+description              : "Personal notes on cybersecurity, industrial systems and technology."
 url: "https://samueldjones.com"
 baseurl                  : # the subpath of your site, e.g. "/blog"
 repository               : # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
@@ -97,10 +97,8 @@ analytics:
 # Site Author
 author:
   name             : "Samuel Jones"
-  avatar           : "/assets/images/Square3.png"
   bio              : "Cyber Security Consultant"
   location         : "Australia"
-  email            : "SamJ72413@gmail.com"
   links:
     - label: "Email"
       icon: "fas fa-fw fa-envelope-square"
@@ -223,9 +221,11 @@ plugins:
 
   - jekyll-include-cache
   - jekyll-seo-tag
+  - jekyll-redirect-from
 
 # mimic GitHub Pages with --safe
 whitelist:
+  - jekyll-redirect-from
   - jekyll-paginate
   - jekyll-sitemap
   - jekyll-gist
