@@ -9,9 +9,9 @@ permalink: /about/
 
 <p class="lead">OT cybersecurity professional, working at the intersection of security and industrial engineering.</p>
 
-I'm based in Perth, Western Australia, and work as a Cyber Security Manager at EY, specialising in IT and operational technology (OT) cybersecurity.
+I'm based in Perth, Western Australia, and specialise in operational technology (OT) cybersecurity and security engineering.
 
-My experience spans critical infrastructure and financial services, including energy, oil and gas, water and electricity. I'm particularly interested in how security controls can be implemented practically within complex engineering environments.
+I'm particularly interested in protecting industrial systems and implementing security controls practically within complex engineering environments.
 
 ## Professional background
 
