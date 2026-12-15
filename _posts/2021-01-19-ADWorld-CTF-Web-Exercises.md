@@ -1,4 +1,9 @@
-ADWorld CTF Web Excersise Area Writeups
+---
+layout: single
+title: "ADWorld CTF Web Exercises"
+tags: ["CTF"]
+---
+A collection of my solutions to the ADWorld web exercise challenges.
 
 ## Overview
   
