@@ -42,7 +42,7 @@ My writeup of Postman, an easy-difficulty Linux machine on Hack The Box.
 ### Website Discovery
   When we go to the website running on port 80 we are taken to this page.
 
-  ![](/img/HTBPostman/TCGWebsite.PNG)
+  ![](/assets/images/HTBPostman/TCGWebsite.PNG)
 
   Basic discovery of the website doesn't reveal anything useful, so we move on with enumeration.
 
@@ -145,7 +145,7 @@ My writeup of Postman, an easy-difficulty Linux machine on Hack The Box.
 ## Getting Root
   Accessing the webmin portal on port 10000 we can reuse the credentials that we have already found to access it. Through enumeration of this webmin portal we can see that many security packages are also disabled.
 
-  ![](/img/HTBPostman/WEBMIN.PNG)
+  ![](/assets/images/HTBPostman/WEBMIN.PNG)
 
   Through a google search we can see that there is a exploit that requires user credentials that is authorized to the Package Updates module.
 
