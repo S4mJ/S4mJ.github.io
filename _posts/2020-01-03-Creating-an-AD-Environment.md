@@ -1,4 +1,9 @@
-Guide for setting up an Active Directory environment using virtual machines for the purpose of practicing common exploits.
+---
+layout: single
+title: "Creating an Active Directory Environment"
+tags: ["Cybersecurity"]
+---
+These notes document the virtual Active Directory lab I built while following the Practical Ethical Hacking course.
 
 # Overview
   This guide was originally created as notes for myself to create an active directory environment to test some exploits on whilst following the Practical Ethical Hacking Course on Udemy. The course is incredibly informational and part of it includes setting up an AD environment.
