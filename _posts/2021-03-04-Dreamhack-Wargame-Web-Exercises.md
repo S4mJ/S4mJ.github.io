@@ -273,7 +273,7 @@ Continuing my Dreamhack web challenge series with the second stage.
 
   We can see that among other headers and body values it requires that the request come from localhost. This is where the socket comes in.
 
-  <img src="/img/DreamhackStage2/Socket_Socket.PNG" loading="lazy" alt="">
+  <img src="/assets/images/DreamhackStage2/Socket_Socket.PNG" loading="lazy" alt="">
 
   The code tells us that the socket takes in the host, port and data for the request. As we want the admin page to see this coming from localhost we will use 127.0.0.1 for the host and port 8000. In the data section of the request we need to fill out the required headers and body variable.
 
