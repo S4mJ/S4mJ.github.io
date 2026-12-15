@@ -7,24 +7,23 @@ permalink: /about/
 
 # Samuel Jones
 
-<p class="lead">Cybersecurity engineer at heart, working at the intersection of security, technology and industrial systems.</p>
+<p class="lead">OT cybersecurity professional, working at the intersection of security and industrial engineering.</p>
 
 I'm based in Perth, Western Australia, and work as a Cyber Security Manager at EY, specialising in IT and operational technology (OT) cybersecurity.
 
 My experience spans critical infrastructure and financial services, including energy, oil and gas, water and electricity. I'm particularly interested in how security controls can be implemented practically within complex engineering environments.
 
-## From offensive security to OT
+## Professional background
 
 I studied Computing at Curtin University, specialising in cybersecurity. Much of my spare time at university went into CTFs, Hack The Box and learning binary exploitation.
 
-I began my career in penetration testing before moving into defensive security and security engineering. Today, my focus is on industrial systems and the relationship between cybersecurity, architecture and engineering.
+My background is in cloud security and security engineering, with some earlier experience in penetration testing. I transitioned from cloud security into OT cybersecurity, where my focus is now on industrial systems, secure architecture and practical security control implementation.
 
 ## What I'm interested in
 
 - Industrial control systems and OT security
 - Network architecture and secure configuration
 - System hardening, vulnerability management and threat detection
-- Penetration testing and binary exploitation
 - Gaming and experimenting with technology
 
 ## Beyond work
