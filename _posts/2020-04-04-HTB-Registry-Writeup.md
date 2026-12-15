@@ -8,7 +8,7 @@ Registry was one of my favourite machines because it challenged me to think diff
 
 ## Overview
 
-  ![](/img/HTBRegistry/infocard.PNG)
+  ![](/assets/images/HTBRegistry/infocard.PNG)
 
   Registry is one of my favourite machines to date. It required me to think about problems in a different way to overcome restrictions placed on the machine by the firewall. The machine starts with the enumeration and discovery of the docker registry which allows you to access docker images containing important files. You then proceed to a web page to upload a webshell which allows you to upgrade your existing shell to a more privileged user who is able to use the restic command to make a backup of any file on the system.
 
@@ -169,7 +169,7 @@ Registry was one of my favourite machines because it challenged me to think diff
 
   Following the guide we start by going to the ```docker.registry.htb/v2/``` URL and are brought to a login page.
 
-  ![](/img/HTBRegistry/loginpage.PNG)
+  ![](/assets/images/HTBRegistry/loginpage.PNG)
 
   We haven't found any credentials during enumeration, so we start by testing some default credentials that might work.
   Eventually the username "admin" and password "admin" is successful.
@@ -251,7 +251,7 @@ Registry was one of my favourite machines because it challenged me to think diff
 
   When we go to this site we are brought to a login page. Default credentials and user credentials don't work here so we need to enumerate some more to find what we need.
 
-  ![](/img/HTBRegistry/boltlogin.PNG)
+  ![](/assets/images/HTBRegistry/boltlogin.PNG)
 
   Within the html directory there is a folder named bolt. Opening this reveals multiple new folders one of which is titled "database".
   Looking within the database folder reveals a bolt.db file.
@@ -273,7 +273,7 @@ Registry was one of my favourite machines because it challenged me to think diff
 
   We can now use the username "admin" and password "strawberry" to log into that website.
 
-  ![](/img/HTBRegistry/boltwebsite.PNG)
+  ![](/assets/images/HTBRegistry/boltwebsite.PNG)
 
 ## Getting the Second User
 
@@ -281,11 +281,11 @@ Registry was one of my favourite machines because it challenged me to think diff
 
   The first is the file management tab which allows for the uploading of files.
 
-  ![](/img/HTBRegistry/fileupload.PNG)
+  ![](/assets/images/HTBRegistry/fileupload.PNG)
 
   The second is the config file which determines what types of files can be uploaded.
 
-  ![](/img/HTBRegistry/config.PNG)
+  ![](/assets/images/HTBRegistry/config.PNG)
 
   Luckily, we have access to edit this config file allowing us to upload any file we wish.
 
@@ -296,7 +296,7 @@ Registry was one of my favourite machines because it challenged me to think diff
   In the config file pictured above add "php," into the file then proceed to the file upload button to upload the webshell.
   You can then navigate to the webshell.php page.
 
-  ![](/img/HTBRegistry/webshell.PNG)
+  ![](/assets/images/HTBRegistry/webshell.PNG)
 
   Now that we have a webshell allowing us to execute commands we need to get a more permanent solution by spawning a reverse shell.
   I attempted to listen for a shell from my local computer and send it from the webshell however the firewall was blocking it so instead I had to upgrade my existing shell as the user Bolt.
