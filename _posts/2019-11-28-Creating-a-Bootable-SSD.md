@@ -1,4 +1,9 @@
-This guide was created to help anyone who wants to create a bootable ssd or hdd with linux that is usable on any computer.
+---
+layout: single
+title: "Creating a Bootable SSD"
+tags: ["Technology"]
+---
+I put this guide together after researching how to install Ubuntu on a portable SSD or HDD and troubleshooting the issues I encountered.
 
 # Overview
   This guide was created to help anyone who wants to create a bootable ssd or hdd with linux that is usable on any computer.
