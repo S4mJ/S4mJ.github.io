@@ -1,4 +1,4 @@
 ---
 layout: jj
 ---
-<article><header><h1>{{ page.title | escape }}</h1></header><nav class="toc" id="toc" aria-label="On this page" hidden><strong>On this page</strong></nav><div class="article-body">{{ content }}</div></article><p><a href="{{ '/writing/' | relative_url }}">← All writing</a></p>
+<article><header><p class="eyebrow">{{ page.tags | join: ' · ' | escape }}</p><h1>{{ page.title | escape }}</h1></header>{% if page.archive_note %}<p class="archive-note">{{ page.archive_note | escape }}</p>{% endif %}<nav class="toc" id="toc" aria-label="On this page" hidden><strong>On this page</strong></nav><div class="article-body">{{ content }}</div></article><p><a href="{{ '/writing/' | relative_url }}">← All writing</a></p>
