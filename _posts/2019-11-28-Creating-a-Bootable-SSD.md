@@ -7,10 +7,8 @@ archive_note: "Historical Ubuntu guide. The release versions and installer scree
 I put this guide together after researching how to install Ubuntu on a portable SSD or HDD and troubleshooting the issues I encountered.
 
 ## Overview
-  This guide was created to help anyone who wants to create a bootable ssd or hdd with linux that is usable on any computer.
-  I spent a long time researching how to do this as well as fixes for problems I encountered and this will walk you through the entire    process.
-  This guide uses the ubuntu operating system so commands may vary for other operating systems.
-  This guide will also make the drive compatible with Apple computers.
+
+This guide covers installing Ubuntu on a portable SSD or HDD, including the issues I encountered when trying to make the drive work with different computers. Compatibility depends on the hardware and firmware, so the original steps are not a guarantee of support on every machine.
 
 ## Installing Linux
   This is the first step to making the bootable drive and requires you to have both the ssd/hdd you would like to use as well as a usb to save the ubuntu ISO to.
