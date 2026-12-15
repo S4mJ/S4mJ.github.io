@@ -24,8 +24,8 @@ subtitle                 : # site tagline that appears below site title in masth
 name                     : "joblessjeffery"
 description              : "Personal notes on cybersecurity, industrial systems and technology."
 url: "https://samueldjones.com"
-baseurl                  : # the subpath of your site, e.g. "/blog"
-repository               : # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
+baseurl: ""
+repository: "S4mJ/S4mJ.github.io"
 teaser                   : # path of fallback teaser image, e.g. "/assets/images/500x300.png"
 logo                     : # "/assets/Square3.png"
 masthead_title           : # overrides the website title displayed in the masthead, use " " for no title
