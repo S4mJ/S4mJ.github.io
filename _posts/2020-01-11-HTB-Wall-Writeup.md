@@ -1,4 +1,9 @@
-HackTheBox Wall writeup.
+---
+layout: single
+title: "HTB: Wall"
+tags: ["Hack The Box"]
+---
+My writeup of Wall, a medium-difficulty Linux machine on Hack The Box.
 
 # Overview
   This is a writeup of the HackTheBox machine wall.
