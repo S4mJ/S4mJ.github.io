@@ -8,7 +8,7 @@ A collection of my solutions to the ADWorld web exercise challenges.
 
 ## Overview
 
- ADWorld CTF is an online chinese competition that gives users a series of challenges in the categories of misc, pwn, web, reverse, crypto and mobile. Each category has 2 groups of challenges including the exercise area and the challenge area.
+ ADWorld CTF is an online Chinese competition covering misc, pwn, web, reverse engineering, cryptography and mobile challenges. Each category has an exercise area and a challenge area.
 
 ## Challenges
 
