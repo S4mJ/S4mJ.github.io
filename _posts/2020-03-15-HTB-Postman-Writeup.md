@@ -1,4 +1,9 @@
-HackTheBox Postman Writeup
+---
+layout: single
+title: "HTB: Postman"
+tags: ["Hack The Box"]
+---
+My writeup of Postman, an easy-difficulty Linux machine on Hack The Box.
 
 # Overview
   This is a write up of the HackTheBox machine Postman.
