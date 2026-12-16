@@ -1,7 +1,9 @@
 ---
 layout: single
 title: OT Network Segmentation and Cyber Incident Response
-permalink: /Technology-Resilience-and-OT-Isolation/
+permalink: /OT-Network-Segmentation-and-Cyber-Incident-Response/
+redirect_from:
+  - /Technology-Resilience-and-OT-Isolation/
 tags: ["OT Security", "Security Engineering"]
 excerpt: A compromised corporate account at a fictional gas plant. How segmentation, OT DMZ monitoring and incident response help contain the incident and establish whether it reached OT.
 ---
