@@ -3,19 +3,123 @@ layout: single
 title: Technology Resilience and OT Isolation
 permalink: /Technology-Resilience-and-OT-Isolation/
 tags: ["OT Security", "Security Engineering"]
-excerpt: A shift handover, a replacement engineering workstation and three months of process data at a fictional gas plant. These are the checks I’d use to assess whether the site can keep operating while disconnected.
+excerpt: A compromised corporate account, a discrepancy at shift change and the engineering behind network segmentation, monitoring and isolation at a fictional gas plant.
 ---
-It’s the first shift change since a gas processing facility disconnected from its corporate network. The operator finishing up for the day has had the same process display open for twelve hours. The trends are updating and the plant is still supplying gas.
+The night shift has just handed over at an onshore gas processing facility. The incoming operator opens a trend for the outlet temperature of a gas cooler. There’s a small rise in temperature just before handover, followed by a return to normal.
 
-I’m interested in what happens when the next operator sits down.
+An engineer in the corporate office looking at the morning production report can’t see it.
 
-Can they start a fresh session, bring up the same display and pull up the trend from the beginning of the previous shift? If they can, I’d like to know where that trend came from. There’s a fair difference between seeing a line on a screen and being able to retrieve the underlying data again tomorrow.
+I’d probably start by checking whether we were looking at the same time interval and the same type of data. I’ve deliberately picked a fairly unremarkable example. A short change in temperature can disappear quite easily when you put twelve hours of process data into a report.
 
-In [my last article]({{ '/Moving-from-IT-to-OT-Cybersecurity/' | relative_url }}), I wrote about moving from IT into operational technology (OT) cybersecurity. One area I’ve since worked on is developing cyber recovery guidance for OT isolation. It brings together a few things I enjoy working on, including Windows administration, secure configuration, logging and troubleshooting.
+Now add one piece of information that the operator doesn’t have. The corporate security team has confirmed that someone used a reporting analyst’s account without authorisation overnight.
 
-For this article, I’m going to follow three fairly ordinary engineering tasks through a long period of isolation.
+We’ve got a discrepancy in the data and a confirmed cyber incident. At this point, we don’t know whether they’re related.
 
-## CI Fortify and the ability to operate
+In [my last article]({{ '/Moving-from-IT-to-OT-Cybersecurity/' | relative_url }}), I wrote about moving from IT into operational technology (OT) cybersecurity. Two areas of my work that come together quite nicely here are network segmentation and centralised logging. One determines which systems should be able to communicate. The other helps us establish what actually happened.
+
+## Starting with the reporting requirement
+
+Our fictional Australian oil and gas operator supplies natural gas to a domestic transmission network. The site’s distributed control system (DCS) provides operators with live process information. A local historian stores selected measurements over time.
+
+Someone in the corporate office needs to see yesterday’s production figures. I’d start a design review by writing down exactly what they need from the site. In this case it’s a set of approved measurements, their timestamps, units and quality indicators, updated every fifteen minutes.
+
+That gives me a much narrower requirement than *the reporting team needs access to the historian*.
+
+For this example, I’d keep the operational history at site and publish a subset of the data to an industrial demilitarised zone (IDMZ). This is a separate network between enterprise IT and OT where the two environments can exchange information through explicitly approved services. A corporate reporting service retrieves the published copy. Analysts work with the corporate report.
+
+<figure style="margin:2rem auto;max-width:440px">
+  <svg viewBox="0 0 360 366" width="100%" role="img" aria-label="OT publishes selected measurements to a copy in the industrial DMZ. Corporate reporting retrieves that copy. Both connections end in the DMZ. Analysts use the corporate report." xmlns="http://www.w3.org/2000/svg">
+    <g fill="var(--panel)" stroke="var(--line)">
+      <rect x="6" y="4" width="348" height="78" rx="6"/>
+      <rect x="6" y="143" width="348" height="78" rx="6" stroke="var(--link)"/>
+      <rect x="6" y="282" width="348" height="78" rx="6"/>
+    </g>
+    <g fill="var(--link)" font-size="14" font-weight="bold">
+      <text x="22" y="32">Enterprise IT</text>
+      <text x="22" y="171">Industrial DMZ</text>
+      <text x="22" y="310">Site OT</text>
+    </g>
+    <g fill="currentColor" font-size="15">
+      <text x="22" y="60">Corporate reporting service</text>
+      <text x="22" y="199">Published copy of selected measurements</text>
+      <text x="22" y="338">Site historian and local publishing service</text>
+      <text x="52" y="118">Retrieves a copy</text>
+      <text x="52" y="257">Publishes selected data</text>
+    </g>
+    <path d="M30 86v51l-6-7m6 7 6-7M30 278v-51l-6 7m6-7 6 7" fill="none" stroke="var(--link)" stroke-width="2"/>
+  </svg>
+  <figcaption style="font-size:0.9rem;color:var(--muted)">Arrows show which service initiates each connection. Both sessions terminate in the IDMZ. The measurements travel from site to the corporate report.</figcaption>
+</figure>
+
+That last distinction is worth making. A diagram showing an arrow pointing out of OT can give the impression that communication is physically one-way. A conventional network session can carry responses in both directions. A true unidirectional transfer requires a design that enforces that property.
+
+## Turning the diagram into network policy
+
+When I’m looking at firewall rules, I like being able to put the engineering requirement alongside the rule. For the reporting function above, I’d expect a record along these lines.
+
+| Initiator | Destination | Permitted purpose |
+|---|---|---|
+| Site publishing service | IDMZ receiving service | Submit the approved dataset |
+| Corporate reporting service | IDMZ reporting interface | Retrieve the published dataset |
+| Analyst’s workstation | Corporate reporting application | View production reports |
+
+These are separate permissions. The corporate reporting service has no business initiating a connection to the site historian. The analyst’s workstation has no business connecting directly to either the IDMZ or the control network.
+
+I’d restrict each permitted connection to the named systems and required application service, with other traffic between zones denied by default. Putting the systems on separate VLANs gives us a place to draw a boundary. The policy applied where those networks communicate is what enforces it.
+
+There’s a second part to this that a firewall rule alone can’t express. The corporate service needs permission to read the published copy. It has no reason to change the dataset, administer the IDMZ service or sign in to an engineering workstation. I’d expect distinct service identities and application permissions to reflect that.
+
+I’d also review remote engineering support separately. If a vendor needs an approved maintenance session, that’s a different task with its own access arrangements, authorisation, time limit and session records. It shouldn’t be bundled into a permanent reporting connection.
+
+In our example, someone using the analyst’s account could still see information the analyst is entitled to view. That’s a real incident. The design aims to contain its consequences by keeping that account’s authority within enterprise reporting.
+
+## The six minutes missing from the report
+
+Back to the gas cooler. The operator’s display shows a rise from 32 °C to 35 °C between 05:40 and 05:46, local time. The corporate report shows 32 °C for the hour.
+
+I’d get the control systems engineer and the reporting engineer to pull up the same measurement together. Before comparing values, I’d check the tag identifier, units, time zone, quality flags and aggregation method. In Western Australia, 05:40 AWST is 21:40 UTC on the **previous day**. That’s an easy way to end up comparing two entirely different shifts.
+
+In this fictional case, both systems have the same underlying samples. The report displays an hourly average rounded to a whole degree. Assuming evenly spaced, valid samples and a steady 32 °C for the other 54 minutes, the average is:
+
+**(54 × 32 + 6 × 35) ÷ 60 = 32.3 °C**
+
+Rounded to a whole degree, the report shows 32 °C. The hourly maximum would have shown 35 °C. I’d include both the average and the maximum if the team needs to see short excursions.
+
+We can now explain the difference between the two screens. We still haven’t accounted for what someone did with the analyst’s account.
+
+I wouldn’t expect a shift operator to identify an account compromise from a temperature trend. The operator can tell me whether the change is consistent with what was happening at the plant. The security team needs a separate record of who accessed the systems, what they did and which activity crossed a network boundary.
+
+## Reconstructing the activity from logs
+
+One of the more useful exercises when setting up log collection is to take a single incident and try to write the timeline you’d want to have in front of you. Here’s mine for this example. All times are AWST.
+
+| Time | Evidence | What it tells us |
+|---|---|---|
+| 05:34 | Corporate identity service records a sign-in to the analyst’s account | An authenticated session started. The sign-in alone doesn’t tell us who was at the keyboard. |
+| 05:37 | Reporting application records an export under that session | The session retrieved a production report. The application audit record identifies which report. |
+| 05:40–05:46 | Site historian records the temperature change with valid quality flags | The site recorded the change. The flags describe sample quality, not the cause of the change. |
+| 05:48 | The IT boundary firewall denies a connection from the analyst’s workstation to the IDMZ reporting interface | The firewall enforced the restriction on that connection. It identifies the source device, not necessarily the person using it. |
+| 06:00 | The site publisher and IDMZ receiver record the same batch identifier and sample count | We can locate the corresponding records and compare their contents. Matching counts alone don’t prove the values agree. |
+
+The denied connection is the event I’d want the security team to follow up. In our design only the corporate reporting service initiates that connection. I’d look for the corresponding endpoint event and check which application made the request before attributing it to the compromised session.
+
+There are two separate conclusions I’d put in the handover. We’ve explained the discrepancy through the report calculation. We’ve also confirmed unauthorised use of a corporate account and observed a denied connection from its usual workstation. **We haven’t established that anyone accessed OT or changed a process value.**
+
+A single deny record can’t establish that every other connection was blocked. I’d review the permitted sessions for the same period, the IDMZ application audit records and relevant OT sign-ins and configuration changes. I’d document any gaps in that evidence alongside the findings.
+
+## Monitoring that still works during isolation
+
+There’s a slightly circular problem with sending all your OT logs to a corporate security information and event management (SIEM) platform. The moment you isolate the site, the people investigating the incident may lose their live view of it.
+
+For this facility I’d keep a local collection point with sufficient storage and an approved way for site personnel to review events while disconnected. The corporate SIEM gets a copy during normal operation. I’d want the local view to cover boundary decisions, changes to firewall policy, authentication events and audit records from the historian and engineering applications where those products support them.
+
+Two details I’d spend time on are **timestamps and collection health**.
+
+I’d retain the original event time and the time the collector received the record. After reconnection, a batch of overnight events might arrive at head office at lunchtime. Sorting by arrival time would put the reporting export several hours after the operator noticed the discrepancy.
+
+I’d also give the team a way to distinguish a quiet system from a failed collector. A last-received timestamp is useful for a busy source. For an application that only writes an audit event when someone changes its configuration, I’d use a supported health indication or a routine, approved test event in the lab. An empty dashboard is difficult to interpret without knowing whether the data is still arriving.
+
+## CI Fortify and sustained disconnection
 
 The part of my work on CI Fortify that I want to explore here is the relationship between **being able to disconnect** and **being able to continue operating**. I’d want separate evidence for each.
 
@@ -23,155 +127,31 @@ There’s a useful example in the Australian Government’s work on the Security
 
 I’m borrowing those three months as an engineering scenario. The paper describes a proposal. It doesn’t establish a universal three-month obligation or prescribe the tests below.
 
-What I like about that timeframe is that it gives equipment a chance to break. Someone will need historical data, a shift roster will turn over several times and a maintenance job that could wait a few days may well fall due.
+For the engineering team, that period changes the storage calculation. Suppose the local collector writes 2 GB a day under normal conditions. Ninety days would consume about 180 GB before allowing for indexing, bursts of activity, reserved space or any history we need to retain from before the incident. I’d measure actual disk growth under representative conditions and check the retention settings as well. A collector configured to delete records after 30 days will happily do so on a half-empty disk.
 
-## The plant and the scope of the exercise
+## Proving the boundary and the ability to operate
 
-Imagine an Australian oil and gas operator with an onshore processing facility supplying natural gas to a domestic transmission network. Operators use a distributed control system (DCS) to monitor the process. A site historian records selected process values over time. Engineers use a separate workstation to maintain the applications and investigate equipment issues.
+I’d use a representative lab with simulated process values for the following checks. I’d agree the expected results with the controls and network engineers before the exercise and keep the site’s live operations out of it.
 
-The corporate office normally receives a copy of production data for reporting. It also hosts the engineering document library and software catalogue.
-
-For this exercise, the site loses access to those corporate services. The field equipment is healthy, the local control environment is available and the site still has the external communications required to coordinate gas delivery. Those are explicit assumptions. Proving that the facility could run without those communications would be a different exercise.
-
-<figure style="margin:2rem auto;max-width:440px">
-  <svg viewBox="0 0 360 280" width="100%" role="img" aria-label="At site, the DCS supplies process values to the site historian. Operators use local displays. The corporate reporting copy is unavailable while isolated." xmlns="http://www.w3.org/2000/svg">
-    <g fill="var(--panel)" stroke="var(--link)" stroke-width="1.4">
-      <rect x="8" y="35" width="144" height="48" rx="5"/>
-      <rect x="208" y="35" width="144" height="48" rx="5"/>
-      <rect x="208" y="111" width="144" height="48" rx="5"/>
-      <path d="M152 59H207l-6-5m6 5-6 5M280 83v27l-5-6m5 6 5-6" fill="none"/>
-    </g>
-    <g fill="currentColor" font-size="14" text-anchor="middle">
-      <text x="80" y="64">DCS</text>
-      <text x="280" y="64">Site historian</text>
-      <text x="280" y="140">Local trend display</text>
-      <text x="180" y="193" fill="var(--muted)">Corporate connection unavailable</text>
-      <text x="180" y="253">Corporate reporting copy</text>
-    </g>
-    <path d="M8 208H352" stroke="var(--muted)" stroke-dasharray="5 5"/>
-    <text x="8" y="20" font-size="13" font-weight="bold" fill="var(--link)">At the facility</text>
-  </svg>
-  <figcaption style="color:var(--muted);font-size:0.9rem">The data path for one trend in this example. The site keeps its own history.</figcaption>
-</figure>
-
-I’d use a representative test environment with simulated process values and the same relevant application versions as the site. The examples below are checks on that environment. I wouldn’t disconnect a running plant or interrupt an operator’s session to see what happens.
-
-## First shift change — opening a trend from scratch
-
-Let’s take a single trend showing the temperature at the outlet of a gas cooler. An operator has noticed the temperature moving around a little more than usual and wants to compare the last two shifts.
-
-There are three pieces of information on that screen that I’d check separately.
-
-| What the operator sees | What I’d check |
+| Check | Evidence I’d keep |
 |---|---|
-| A current temperature | The value changes with the simulated input and carries the expected timestamp and engineering unit. |
-| A trend covering the last shift | A newly opened display can retrieve the earlier samples from the site historian. |
-| A gap in the recorded data | The display identifies missing or invalid data without drawing a convincing straight line across the gap. |
+| Normal reporting | The approved batch appears in the corporate report. The two boundary devices record the expected sessions terminating in the IDMZ. |
+| Access policy | The reviewed policy permits the reporting service and denies direct analyst access. The local collector receives the expected decision records from the exercise. |
+| Isolation | The corporate report clearly shows when its data stopped updating. Local monitoring continues to receive and display new events. |
+| Shift handover | The incoming operator opens a fresh session with their normal role and retrieves the six-minute change from local history. |
+| Approved reconnection | The team reconciles queued events against local records, checks for gaps and duplicates, and confirms that original event times survived the transfer. |
 
-For the test, I’d give the simulated temperature a recognisable shape. Say it sits at 32 °C, increases to 35 °C for ten minutes and then returns to 32 °C. I’d include a short period of missing data elsewhere in the trace.
+That fresh session is important. The outgoing operator might have been looking at the same display for twelve hours. Opening it again exercises the local sign-in, the application and the historical data source together.
 
-That gives the engineer checking the display something concrete to compare against. A screenshot of a steady 32 °C tells me very little. Seeing the ten-minute change in the right place, with the gap preserved, tells me considerably more.
-
-I’d repeat the check from a fresh session using the incoming operator’s normal role in the test environment. That covers something the outgoing operator’s screen can’t tell me. The application has to open, the user has to be recognised and the saved trend has to resolve its data source.
-
-One detail I’d record in the test sheet is the time zone. If the historian stores UTC and the client displays Western Australian time, a change at 02:00 UTC should appear at 10:00 AWST. It’s a small detail until two engineers start comparing screenshots.
-
-## A few weeks in — replacing an engineering workstation
-
-For the next part of the exercise, assume the engineering workstation needs replacing. The operators still have their displays. An engineer needs to get a spare workstation ready for an upcoming maintenance job.
-
-This is where I’d get quite specific about what we mean by *recovered*.
-
-A Windows desktop and a successful backup job are useful milestones. The point at which I’d be comfortable handing the workstation back to the engineer is when they can open the approved project, recognise the correct revision and perform the intended engineering task.
-
-I’d pick a task that can be completed entirely offline, such as opening a project and comparing it with the previous approved revision. There’s no reason for this example to involve a live controller.
-
-Here’s a cut-down version of the record I’d keep for the exercise.
-
-| Item | Evidence I’d want from the replacement workstation |
-|---|---|
-| Workstation build | The operating system build and configuration match the approved engineering baseline. |
-| Engineering software | The application, required device libraries and patches match the project’s documented versions. |
-| Licensing | The application opens with the required features available under the vendor’s supported offline arrangements. |
-| Project files | The engineer can identify the approved revision and verify the restored copy against the release record. |
-| Functional check | The comparison shows a known difference between two sample revisions, with no unexpected conversion prompts. |
-
-The device libraries are worth calling out. Imagine the project opens, but the editor displays several objects as unknown because the spare is missing a vendor library. The project file is there, the application is installed and Windows is quite happy. The engineer still can’t complete the comparison.
-
-The useful outcome from that exercise would be to add the exact library version to the build record, retain the approved installation media locally where licensing permits and repeat the restore on a clean spare.
-
-I’d also capture the elapsed time. If the maintenance window is four hours and it takes six to prepare the workstation, that’s something I’d want to know while there’s still time to change the plan.
-
-## Three months of process data
-
-I quite like this part of the example because you can put some numbers against it.
-
-Assume the site historian normally retains a year of process history. A separate forwarding service sends a subset of those values to a corporate reporting system. While disconnected, the forwarding service holds unsent records in a local queue.
-
-It would be easy to look at the historian’s twelve months of retention and conclude that three months is covered. I’d want to see the settings and storage figures for the queue as well. It has a different job and may have a completely different retention limit.
-
-For a worked example, let’s use the following fictional figures.
-
-| Input | Value |
-|---|---:|
-| Process values forwarded | 2,000 |
-| Average rate per value | One record every 10 seconds |
-| Average stored size per queued record | 80 bytes |
-| Usable queue capacity | 100 GB |
-
-That works out to 200 records per second. Using decimal gigabytes and 90 days as a convenient approximation for this calculation:
-
-- 200 × 80 = **16,000 bytes per second**
-- 16,000 × 86,400 = **1.3824 GB per day**
-- 1.3824 × 90 = **124.416 GB over 90 days**
-
-At that average rate, the 100 GB queue would reach capacity a little over 72 days in. The site historian could still have every sample.
-
-The next thing I’d look at is what the application does when the queue fills. An age limit might discard records earlier. A shared disk might also be in use by other applications. I’d check the vendor documentation and confirm the behaviour with a small, bounded queue in the lab.
-
-The 80 bytes here is an assumption. For an actual estimate I’d measure the change in allocated storage over a representative period, including a busy shift. A system that records changes in value can produce very different volumes on a steady day and during a plant start-up.
-
-### Choosing what needs to be retained
-
-Suppose the corporate copy is used to produce a monthly report and the reporting team can regenerate it from the site historian. In that case, I’d try regenerating a sample report from the local records before recommending more queue storage.
-
-I’d compare the result with a known report for the same interval. For our gas cooler, that means checking that both reports handle the missing samples in the same way. Averages can look quite plausible even when one report has treated missing values as zero.
-
-If the reports agree and the site can retain all the required source data, replaying every queued record may be unnecessary. If the queue contains information that the historian never stored, we’ve got a different design decision to make.
-
-That distinction matters to the original objective. Losing a corporate report and losing the operator’s ability to review a shift are two different outcomes, even when both applications use the same temperature measurement.
-
-## Bringing the reporting copy back up to date
-
-Once reconnection has been authorised, there’s still a fairly interesting capacity problem to work through. The plant keeps producing new data while the reporting system catches up.
-
-Assume we’ve retained all 90 days of records and the reporting system can accept 600 records per second in total. New records account for 200 of those every second. That leaves 400 records per second available to reduce the backlog.
-
-At that rate, **90 days of queued data takes 45 days to catch up**. That’s an idealised estimate with no interruptions, retries or competing workloads. It’s also a good reason to include the recovery period in a design review.
-
-I’d want the reporting team to be able to tell which intervals are complete during those 45 days. A current value on a dashboard can happily coexist with several weeks of missing history.
-
-For the lab exercise, I’d use a much smaller dataset with a known start and end time. I’d compare a sample of timestamps, values and quality indicators at both ends, including the records either side of the interruption. I’d also check that a repeated transfer doesn’t count the same record twice.
-
-## What I’d put in the engineering handover
-
-For each task I’d keep the application versions, the expected result, the observed result and a reference to the evidence. I’d also record anything the exercise didn’t establish.
-
-| Exercise | Evidence | Limit of the result |
-|---|---|---|
-| Shift handover | A fresh session shows the expected temperature change, time and data gap. | This covers one display and one operator role. |
-| Workstation replacement | An engineer completes the offline comparison on the spare and records the elapsed time. | This covers the tested project and software versions. |
-| Reporting interruption | Measured queue growth, a capacity calculation and a reconciled sample report. | Projected storage and catch-up times depend on actual workload. |
-
-I’d much rather read a handover that says *we restored this project on this build in two hours, and these are the checks the engineer completed* than one that says *workstation recovery successful*. The first one gives the next person enough information to repeat the exercise after a software upgrade.
+Before restoring reporting, I’d want the incident team to confirm that the affected access had been contained and the engineering team to review the intended connections against the approved design. Restoring the reporting feed is a separate decision from restoring remote maintenance access.
 
 ## Closing thoughts
 
-The part of OT isolation I find most interesting is how quickly a discussion about network connectivity turns into a discussion about ordinary maintenance.
+I quite like the fact that the temperature discrepancy turned out to be rounding. The operator was right to raise it, the instrument recorded a genuine change in our simulation and the report produced exactly the figure it was configured to produce.
 
-By the end of this example I’m looking at a trend display, a vendor library and a disk allocation. Each one tells me something different about the ability to keep working while disconnected.
+The more interesting event was a workstation trying to do something the reporting design didn’t require. The network policy gave us a way to stop that connection. The logs gave us a way to explain the decision. Keeping those records available locally meant the investigation could continue after the site disconnected.
 
-Three months gives us a useful period to design around. The first shift change gives us somewhere to start.
+That’s what I’d want to come away with from an isolation exercise. The next operator can pick up the shift, and the engineer investigating the incident can still build a timeline.
 
 ---
 
