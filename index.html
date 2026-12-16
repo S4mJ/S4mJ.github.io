@@ -3,6 +3,7 @@ layout: jj
 title: OT cybersecurity and technology
 excerpt: Samuel Jones writes about cybersecurity, industrial systems and the technology he experiments with outside work.
 selected:
+  - "OT Network Segmentation and Cyber Incident Response"
   - "ROPEmporium Challenge Writeups"
   - "HTB: Registry"
 ---
@@ -12,7 +13,7 @@ selected:
   <p>Outside work, I’m usually gaming or figuring out how something works. This is where I keep the notes I wish I’d had when I started.</p>
   <p><a href="{{ '/about/' | relative_url }}">About me</a> · <a href="{{ '/writing/' | relative_url }}">Browse writing</a> · <a href="https://github.com/S4mJ">GitHub</a></p>
 </section>
-<h2>Selected writing</h2>
+<h2>Featured writing</h2>
 <ul class="post-list selected">
   {% for title in page.selected %}
     {% assign post = site.posts | where: "title", title | first %}
