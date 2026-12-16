@@ -1,0 +1,3 @@
+<a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+{% include reading.html item=post %}
+{% if include.summary %}<p>{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 35 | escape }}</p>{% endif %}

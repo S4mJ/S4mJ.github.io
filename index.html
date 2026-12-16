@@ -1,4 +1,36 @@
 ---
 layout: jj
+title: Samuel Jones | OT cybersecurity and technology
+excerpt: Samuel Jones writes about cybersecurity, industrial systems and the technology he experiments with outside work.
+selected:
+  - Creating a Bootable SSD
+  - "Dreamhack Wargame: Web Exercises"
 ---
-<section class="hero"><p class="eyebrow">Security / Technology / Personal notes</p><h1>joblessjeffery</h1><p class="lead">Cybersecurity professional focused on operational technology, industrial systems and secure engineering.</p><p>My background is in cloud security and security engineering, and my professional focus is now operational technology cybersecurity. Outside of work, I enjoy gaming, experimenting with technology and figuring out how things work.</p><p>This website is a collection of my technical writeups, personal interests and things I've learned along the way.</p><p><a href="{{ '/about/' | relative_url }}">More about me</a> · <a href="https://github.com/S4mJ">GitHub</a></p></section><div class="section-head"><h2>Recent writing</h2><a href="{{ '/writing/' | relative_url }}">All writing →</a></div><ul class="post-list">{% for post in site.posts limit:5 %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a><span>{{ post.tags | join: ' · ' | escape }}</span></li>{% endfor %}</ul>
+<section class="hero">
+  <p class="eyebrow">Security / Technology</p>
+  <h1>joblessjeffery</h1>
+  <p class="lead">Hi, I’m Samuel. I work in operational technology (OT) cybersecurity, helping protect industrial systems.</p>
+  <p>Outside work, I’m usually gaming or figuring out how something works. This is where I keep the notes I wish I’d had when I started.</p>
+  <p><a href="{{ '/about/' | relative_url }}">About me</a> · <a href="{{ '/writing/' | relative_url }}">Browse writing</a> · <a href="https://github.com/S4mJ">GitHub</a></p>
+</section>
+<h2>Selected writing</h2>
+<ul class="post-list selected">
+  {% for title in page.selected %}
+    {% assign post = site.posts | where: "title", title | first %}
+    {% if post %}<li>{% include post-row.html summary=true %}</li>{% endif %}
+  {% endfor %}
+</ul>
+<div class="section-head">
+  <h2>More to explore</h2>
+  <a href="{{ '/writing/' | relative_url }}">All writing →</a>
+</div>
+<ul class="post-list">
+  {% assign shown = 0 %}
+  {% for post in site.posts %}
+    {% unless page.selected contains post.title %}
+      <li>{% include post-row.html summary=false %}</li>
+      {% assign shown = shown | plus: 1 %}
+      {% if shown == 4 %}{% break %}{% endif %}
+    {% endunless %}
+  {% endfor %}
+</ul>

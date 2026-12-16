@@ -1,33 +1,27 @@
 ---
 layout: jj
-title: About
+title: About Samuel Jones
 permalink: /about/
+excerpt: How I moved from penetration testing and cloud security into OT cybersecurity, and why I write as joblessjeffery.
 ---
 <p class="eyebrow">A little about me</p>
 
 # Samuel Jones
 
-<p class="lead">OT cybersecurity professional, working at the intersection of security and industrial engineering.</p>
+<p class="lead">I’m Samuel, also known online as joblessjeffery. I work in cybersecurity for industrial systems.</p>
 
-I'm particularly interested in protecting industrial systems and implementing security controls practically within complex engineering environments.
+## How I got here
 
-## Professional background
+I started out in penetration testing, then moved into cloud security and security engineering. These days I work in operational technology (OT), where security decisions have to fit the way engineers run and maintain equipment.
 
-My background is in cloud security and security engineering, with earlier experience in penetration testing. My current focus is OT cybersecurity, secure architecture and practical security control implementation.
+The question that interests me most is simple. How do we make a system safer while keeping it practical for the people who use it? That’s what draws me to network design, system hardening and threat detection.
 
-## What I'm interested in
+## Away from work
 
-- Industrial control systems and OT security
-- Network architecture and secure configuration
-- System hardening, vulnerability management and threat detection
-- Gaming and experimenting with technology
+I like gaming, trying new technology and pulling apart problems until I understand them. One of those projects was getting Ubuntu running on a portable drive.
 
-## Beyond work
+## Why I write
 
-I enjoy pulling apart technical problems, trying new technology and understanding how things work. This site is somewhere to document that curiosity without needing everything to be a formal professional article.
+I started keeping notes so I could retrace my steps. If you’ve ever solved a problem and then forgotten exactly how you did it, you’ll know why.
 
-## About the site
-
-I originally started writing here to document what I was learning. The archive includes earlier CTF notes and technical experiments alongside my evolving interests. Some of those older writeups describe historical lab environments rather than current guidance.
-
-You can explore my [writing](/writing/) or find me on [GitHub](https://github.com/S4mJ).
+You can [browse my writing]({{ '/writing/' | relative_url }}) or [find me on GitHub](https://github.com/S4mJ).
