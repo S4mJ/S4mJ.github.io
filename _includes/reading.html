@@ -1,0 +1,3 @@
+{% assign words = include.item.content | strip_html | number_of_words %}
+{% assign minutes = words | plus: 219 | divided_by: 220 | floor %}
+<span class="reading">{{ include.item.tags | join: ' · ' | escape }} · {{ minutes | at_least: 1 }} min read</span>

@@ -2,5 +2,25 @@
 layout: jj
 title: Writing
 permalink: /writing/
+excerpt: Browse Samuel Jones’s technical notes, CTF writeups and personal technology projects by topic.
 ---
-<h1>Writing</h1><p>Technical writeups, notes and things I've learned along the way.</p><div class="archive-controls"><label for="topic">Topic</label><select id="topic"><option value="">All topics</option>{% assign topics = site.tags | sort %}{% for topic in topics %}<option value="{{ topic[0] | escape }}">{{ topic[0] | escape }}</option>{% endfor %}</select><label for="search">Search articles</label><input id="search" type="search" placeholder="Search titles, topics and summaries"></div><p id="search-status" class="muted" aria-live="polite"></p><ul class="post-list">{% for post in site.posts %}<li data-post data-tags="{{ post.tags | join: '|' | escape }}"><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a><span class="muted">{{ post.categories | join: ' · ' | escape }} {{ post.tags | join: ' · ' | escape }}</span><p>{{ post.excerpt | strip_html | truncatewords: 35 | escape }}</p></li>{% endfor %}</ul>
+<h1>Writing</h1>
+<p>Technical writeups, notes and things I’ve learned along the way.</p>
+<div class="archive-controls">
+  <label for="topic">Topic</label>
+  <select id="topic">
+    <option value="">All topics</option>
+    {% assign topics = site.tags | sort %}
+    {% for topic in topics %}<option value="{{ topic[0] | escape }}">{{ topic[0] | escape }}</option>{% endfor %}
+  </select>
+  <label for="search">Search articles</label>
+  <input id="search" type="search" placeholder="Search titles, topics and summaries">
+</div>
+<p id="search-status" class="muted" aria-live="polite"></p>
+<ul class="post-list">
+  {% for post in site.posts %}
+    <li data-post data-tags="{{ post.tags | join: '|' | escape }}">
+      {% include post-row.html summary=true %}
+    </li>
+  {% endfor %}
+</ul>
