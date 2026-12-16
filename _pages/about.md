@@ -2,13 +2,11 @@
 layout: jj
 title: About
 permalink: /about/
-excerpt: How I moved from penetration testing and cloud security into OT cybersecurity, and why I write as joblessjeffery.
+excerpt: How I moved from penetration testing and cloud security into OT cybersecurity, and what I write about as joblessjeffery.
 ---
-<p class="eyebrow">A little about me</p>
-
 # Samuel Jones
 
-<p class="lead">I’m Samuel, also known online as joblessjeffery. I work in cybersecurity for industrial systems.</p>
+<p class="lead">I’m Sam, also known online as joblessjeffery. I work in cybersecurity for industrial systems.</p>
 
 ## How I got here
 

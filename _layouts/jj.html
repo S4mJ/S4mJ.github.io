@@ -40,7 +40,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
+    <a class="brand" href="{{ '/' | relative_url }}"><img style="display:block" src="{{ '/assets/favicon.svg' | relative_url }}" width="40" height="40" alt="Samuel Jones home"></a>
     <nav aria-label="Main navigation">
       <a {% if page.url == '/' %}aria-current="page"{% endif %} href="{{ '/' | relative_url }}">Home</a>
       <a {% if page.url == '/about/' %}aria-current="page"{% endif %} href="{{ '/about/' | relative_url }}">About</a>
