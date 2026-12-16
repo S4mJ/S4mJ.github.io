@@ -18,10 +18,10 @@ future: true
 
 # Site Settings
 locale                   : "en-AU"
-title                    : "joblessjeffery"
+title                    : "Samuel Jones"
 title_separator          : "-"
 subtitle                 : # site tagline that appears below site title in masthead
-name                     : "joblessjeffery"
+name                     : "Samuel Jones"
 description              : "Personal notes on cybersecurity, industrial systems and technology."
 url: "https://samueldjones.com"
 baseurl: ""
