@@ -3,13 +3,11 @@ layout: single
 title: Technology Resilience and OT Isolation
 permalink: /Technology-Resilience-and-OT-Isolation/
 tags: ["OT Security", "Security Engineering"]
-excerpt: A compromised corporate account, a discrepancy at shift change and the engineering behind network segmentation, monitoring and isolation at a fictional gas plant.
+excerpt: How I’d separate corporate reporting from site systems at a gas plant, review firewall policy and use OT DMZ logs to investigate a compromised account.
 ---
-The night shift has just handed over at an onshore gas processing facility. The incoming operator opens a trend for the outlet temperature of a gas cooler. There’s a small rise in temperature just before handover, followed by a return to normal.
+At shift handover, an operator at an onshore gas processing facility notices a brief change in a process trend. An engineer looking at the corporate report can’t see it.
 
-An engineer in the corporate office looking at the morning production report can’t see it.
-
-I’d probably start by checking whether we were looking at the same time interval and the same type of data. I’ve deliberately picked a fairly unremarkable example. A short change in temperature can disappear quite easily when you put twelve hours of process data into a report.
+The operator flags the discrepancy. It’s a perfectly reasonable thing to raise, and there’s very little on either screen to suggest a cyber incident.
 
 Now add one piece of information that the operator doesn’t have. The corporate security team has confirmed that someone used a reporting analyst’s account without authorisation overnight.
 
@@ -25,7 +23,7 @@ Someone in the corporate office needs to see yesterday’s production figures. I
 
 That gives me a much narrower requirement than *the reporting team needs access to the historian*.
 
-For this example, I’d keep the operational history at site and publish a subset of the data to an industrial demilitarised zone (IDMZ). This is a separate network between enterprise IT and OT where the two environments can exchange information through explicitly approved services. A corporate reporting service retrieves the published copy. Analysts work with the corporate report.
+For this example, I’d keep the operational history at site and publish a subset of the data to an OT demilitarised zone (OT DMZ). This is a separate network between enterprise IT and OT where the two environments can exchange information through explicitly approved services. A corporate reporting service retrieves the published copy. Analysts work with the corporate report.
 
 <figure style="margin:2rem auto;max-width:440px">
   <svg viewBox="0 0 360 366" width="100%" role="img" aria-label="OT publishes selected measurements to a copy in the industrial DMZ. Corporate reporting retrieves that copy. Both connections end in the DMZ. Analysts use the corporate report." xmlns="http://www.w3.org/2000/svg">
@@ -36,7 +34,7 @@ For this example, I’d keep the operational history at site and publish a subse
     </g>
     <g fill="var(--link)" font-size="14" font-weight="bold">
       <text x="22" y="32">Enterprise IT</text>
-      <text x="22" y="171">Industrial DMZ</text>
+      <text x="22" y="171">OT DMZ</text>
       <text x="22" y="310">Site OT</text>
     </g>
     <g fill="currentColor" font-size="15">
@@ -48,7 +46,7 @@ For this example, I’d keep the operational history at site and publish a subse
     </g>
     <path d="M30 86v51l-6-7m6 7 6-7M30 278v-51l-6 7m6-7 6 7" fill="none" stroke="var(--link)" stroke-width="2"/>
   </svg>
-  <figcaption style="font-size:0.9rem;color:var(--muted)">Arrows show which service initiates each connection. Both sessions terminate in the IDMZ. The measurements travel from site to the corporate report.</figcaption>
+  <figcaption style="font-size:0.9rem;color:var(--muted)">Arrows show which service initiates each connection. Both sessions terminate in the OT DMZ. The measurements travel from site to the corporate report.</figcaption>
 </figure>
 
 That last distinction is worth making. A diagram showing an arrow pointing out of OT can give the impression that communication is physically one-way. A conventional network session can carry responses in both directions. A true unidirectional transfer requires a design that enforces that property.
@@ -59,35 +57,53 @@ When I’m looking at firewall rules, I like being able to put the engineering r
 
 | Initiator | Destination | Permitted purpose |
 |---|---|---|
-| Site publishing service | IDMZ receiving service | Submit the approved dataset |
-| Corporate reporting service | IDMZ reporting interface | Retrieve the published dataset |
+| Site publishing service | OT DMZ receiving service | Submit the approved dataset |
+| Corporate reporting service | OT DMZ reporting interface | Retrieve the published dataset |
 | Analyst’s workstation | Corporate reporting application | View production reports |
 
-These are separate permissions. The corporate reporting service has no business initiating a connection to the site historian. The analyst’s workstation has no business connecting directly to either the IDMZ or the control network.
+These are separate permissions. The corporate reporting service has no business initiating a connection to the site historian. The analyst’s workstation has no business connecting directly to either the OT DMZ or the control network.
 
 I’d restrict each permitted connection to the named systems and required application service, with other traffic between zones denied by default. Putting the systems on separate VLANs gives us a place to draw a boundary. The policy applied where those networks communicate is what enforces it.
 
-There’s a second part to this that a firewall rule alone can’t express. The corporate service needs permission to read the published copy. It has no reason to change the dataset, administer the IDMZ service or sign in to an engineering workstation. I’d expect distinct service identities and application permissions to reflect that.
+### Reviewing the effective firewall policy
+
+Take the second row. In this example the reporting service runs on a dedicated server and retrieves data over HTTPS. I’d sit down with the network engineer and compare the approved flow with the policy actually installed on the firewall.
+
+| Policy field | What I’d expect for this connection |
+|---|---|
+| Source | The corporate reporting server in the enterprise zone |
+| Destination | The reporting interface in the OT DMZ |
+| Service | HTTPS over TCP 443, with application identification where supported |
+| Action | Allow the reporting server to initiate the session and permit the associated return traffic |
+| Logging | Record the policy identifier, action, source, destination, session times and bytes transferred |
+
+The source object is worth expanding in the management console. If the design calls for one reporting server, I want to see that server when I expand the group. I’d check nested membership and rule order against the deployed policy. The name of a rule tells me what someone intended when they created it.
+
+For a stateful firewall, the response to the reporting server’s request belongs to the established session. I wouldn’t add a second rule allowing the OT DMZ to initiate new connections back into enterprise IT just to accommodate the response.
+
+I’d apply the same review on the site side. The site publisher initiates its own session to the receiving service. The corporate request ends at the published copy, even if that copy is stale. The reporting application has no fallback that queries the live historian.
+
+### Separating network access from application permissions
+
+There’s a limit to what I can conclude from a firewall log showing an allowed HTTPS session. Reading a report and changing a reporting configuration might both use TCP 443. I need the application to authorise those operations separately and record which one took place.
+
+For this example I’d give the site publisher permission to submit the approved dataset and the corporate service permission to read the published copy. Neither identity needs interactive sign-in to an engineering workstation. Where the applications support mutual TLS, I’d give each service its own client certificate and map the authenticated identity to its specific role.
+
+That leaves three useful records for a normal report refresh. The firewall records the session, the OT DMZ service records the authenticated client and requested operation, and the reporting application records which analyst viewed or exported the result.
 
 I’d also review remote engineering support separately. If a vendor needs an approved maintenance session, that’s a different task with its own access arrangements, authorisation, time limit and session records. It shouldn’t be bundled into a permanent reporting connection.
 
 In our example, someone using the analyst’s account could still see information the analyst is entitled to view. That’s a real incident. The design aims to contain its consequences by keeping that account’s authority within enterprise reporting.
 
-## The six minutes missing from the report
+## Following the data through the OT DMZ
 
-Back to the gas cooler. The operator’s display shows a rise from 32 °C to 35 °C between 05:40 and 05:46, local time. The corporate report shows 32 °C for the hour.
+Back at shift handover, I’d ask the engineer for the report’s last successful refresh and the operator for the relevant tag and time window. The report in this example is one batch behind. Once it refreshes, both views show the same change.
 
-I’d get the control systems engineer and the reporting engineer to pull up the same measurement together. Before comparing values, I’d check the tag identifier, units, time zone, quality flags and aggregation method. In Western Australia, 05:40 AWST is 21:40 UTC on the **previous day**. That’s an easy way to end up comparing two entirely different shifts.
+I’d verify that explanation against the transfer records. In our example, the site publisher logged batch `B1042`, the OT DMZ receiver acknowledged it and the corporate report was still displaying `B1041` when the engineer first opened it. The next successful import records `B1042`. That gives us a way to explain the discrepancy without guessing from the shape of the trend.
 
-In this fictional case, both systems have the same underlying samples. The report displays an hourly average rounded to a whole degree. Assuming evenly spaced, valid samples and a steady 32 °C for the other 54 minutes, the average is:
+The account incident is still open.
 
-**(54 × 32 + 6 × 35) ÷ 60 = 32.3 °C**
-
-Rounded to a whole degree, the report shows 32 °C. The hourly maximum would have shown 35 °C. I’d include both the average and the maximum if the team needs to see short excursions.
-
-We can now explain the difference between the two screens. We still haven’t accounted for what someone did with the analyst’s account.
-
-I wouldn’t expect a shift operator to identify an account compromise from a temperature trend. The operator can tell me whether the change is consistent with what was happening at the plant. The security team needs a separate record of who accessed the systems, what they did and which activity crossed a network boundary.
+I wouldn’t expect a shift operator to identify an account compromise from a process trend. The operator can tell me whether the change is consistent with what was happening at the plant. The security team needs a separate record of who accessed the systems, what they did and which activity crossed a network boundary.
 
 ## Reconstructing the activity from logs
 
@@ -97,15 +113,18 @@ One of the more useful exercises when setting up log collection is to take a sin
 |---|---|---|
 | 05:34 | Corporate identity service records a sign-in to the analyst’s account | An authenticated session started. The sign-in alone doesn’t tell us who was at the keyboard. |
 | 05:37 | Reporting application records an export under that session | The session retrieved a production report. The application audit record identifies which report. |
-| 05:40–05:46 | Site historian records the temperature change with valid quality flags | The site recorded the change. The flags describe sample quality, not the cause of the change. |
-| 05:48 | The IT boundary firewall denies a connection from the analyst’s workstation to the IDMZ reporting interface | The firewall enforced the restriction on that connection. It identifies the source device, not necessarily the person using it. |
-| 06:00 | The site publisher and IDMZ receiver record the same batch identifier and sample count | We can locate the corresponding records and compare their contents. Matching counts alone don’t prove the values agree. |
+| 05:45 | Corporate reporting service imports batch `B1041` | This is the last batch visible in the report at handover. |
+| 05:48 | The IT boundary firewall denies a connection from the analyst’s workstation to the OT DMZ reporting interface | The firewall enforced the restriction on that connection. It records the source address. Attribution needs more evidence. |
+| 06:00 | The site publisher and OT DMZ receiver record batch `B1042` | The new data has reached the OT DMZ. Corporate import is a separate event. |
+| 06:03 | Corporate reporting service records a successful import of `B1042` | The refreshed report now includes the change the operator saw. |
 
 The denied connection is the event I’d want the security team to follow up. In our design only the corporate reporting service initiates that connection. I’d look for the corresponding endpoint event and check which application made the request before attributing it to the compromised session.
 
-There are two separate conclusions I’d put in the handover. We’ve explained the discrepancy through the report calculation. We’ve also confirmed unauthorised use of a corporate account and observed a denied connection from its usual workstation. **We haven’t established that anyone accessed OT or changed a process value.**
+I’d correlate the sign-in and export using the application’s session identifier where available. For the firewall event, I’d compare the source address and time with the endpoint’s device record, accounting for any address translation. If the firewall only records a shared translated address, I’d leave the workstation attribution open until I could reconcile it with the translation logs.
 
-A single deny record can’t establish that every other connection was blocked. I’d review the permitted sessions for the same period, the IDMZ application audit records and relevant OT sign-ins and configuration changes. I’d document any gaps in that evidence alongside the findings.
+That distinction matters here. We know the account was used without authorisation. We also have a denied connection. **We haven’t established that the same person initiated both events or that anyone accessed OT.**
+
+A single deny record can’t establish that every other connection was blocked. I’d review the permitted sessions for the same period, the OT DMZ application audit records and relevant OT sign-ins and configuration changes. I’d document any gaps in that evidence alongside the findings.
 
 ## Monitoring that still works during isolation
 
@@ -117,7 +136,13 @@ Two details I’d spend time on are **timestamps and collection health**.
 
 I’d retain the original event time and the time the collector received the record. After reconnection, a batch of overnight events might arrive at head office at lunchtime. Sorting by arrival time would put the reporting export several hours after the operator noticed the discrepancy.
 
-I’d also give the team a way to distinguish a quiet system from a failed collector. A last-received timestamp is useful for a busy source. For an application that only writes an audit event when someone changes its configuration, I’d use a supported health indication or a routine, approved test event in the lab. An empty dashboard is difficult to interpret without knowing whether the data is still arriving.
+### Checking that the logs are usable
+
+One check I’d include in the lab is to follow a routine report retrieval from the original application audit record through to the local dashboard. I’d compare the raw event with the fields the collector extracted. In particular, I want the service identity, action, result, dataset identifier and original timestamp to survive parsing.
+
+Imagine the application logs `result=denied` but the dashboard shows a blank outcome after a software update. The collector is receiving events and its health indicator is green. A search for denied requests will still miss that record. I’d keep a small set of representative audit events with the parser configuration so the team can repeat that check after an upgrade.
+
+I’d also watch the age of the last event from busy sources, the collector’s queue depth and any dropped-event counters. For a quiet source that only records configuration changes, I’d use a supported health indication. Otherwise it’s difficult to tell a quiet shift from an interruption to logging.
 
 ## CI Fortify and sustained disconnection
 
@@ -127,7 +152,7 @@ There’s a useful example in the Australian Government’s work on the Security
 
 I’m borrowing those three months as an engineering scenario. The paper describes a proposal. It doesn’t establish a universal three-month obligation or prescribe the tests below.
 
-For the engineering team, that period changes the storage calculation. Suppose the local collector writes 2 GB a day under normal conditions. Ninety days would consume about 180 GB before allowing for indexing, bursts of activity, reserved space or any history we need to retain from before the incident. I’d measure actual disk growth under representative conditions and check the retention settings as well. A collector configured to delete records after 30 days will happily do so on a half-empty disk.
+For the engineering team, that period changes how I’d size and configure the local log collector. I’d measure actual disk growth under representative conditions and check the retention settings as well. A collector configured to delete records after 30 days will happily do so on a half-empty disk.
 
 ## Proving the boundary and the ability to operate
 
@@ -135,10 +160,10 @@ I’d use a representative lab with simulated process values for the following c
 
 | Check | Evidence I’d keep |
 |---|---|
-| Normal reporting | The approved batch appears in the corporate report. The two boundary devices record the expected sessions terminating in the IDMZ. |
+| Normal reporting | The approved batch appears in the corporate report. The two boundary devices record the expected sessions terminating in the OT DMZ. |
 | Access policy | The reviewed policy permits the reporting service and denies direct analyst access. The local collector receives the expected decision records from the exercise. |
 | Isolation | The corporate report clearly shows when its data stopped updating. Local monitoring continues to receive and display new events. |
-| Shift handover | The incoming operator opens a fresh session with their normal role and retrieves the six-minute change from local history. |
+| Shift handover | The incoming operator opens a fresh session with their normal role and retrieves the original trend from local history. |
 | Approved reconnection | The team reconciles queued events against local records, checks for gaps and duplicates, and confirms that original event times survived the transfer. |
 
 That fresh session is important. The outgoing operator might have been looking at the same display for twelve hours. Opening it again exercises the local sign-in, the application and the historical data source together.
@@ -147,9 +172,9 @@ Before restoring reporting, I’d want the incident team to confirm that the aff
 
 ## Closing thoughts
 
-I quite like the fact that the temperature discrepancy turned out to be rounding. The operator was right to raise it, the instrument recorded a genuine change in our simulation and the report produced exactly the figure it was configured to produce.
+If I were handing this over to the next engineer, I’d include the approved flow, the rule that matched, the application audit event and the batch identifiers. Those four pieces of evidence explain what the reporting service was allowed to do and why the two screens briefly disagreed.
 
-The more interesting event was a workstation trying to do something the reporting design didn’t require. The network policy gave us a way to stop that connection. The logs gave us a way to explain the decision. Keeping those records available locally meant the investigation could continue after the site disconnected.
+The denied connection deserves its own line in the handover. We can show that the firewall blocked it. We still need to establish what initiated it. I’d rather leave that question open than turn two events close together in time into a single story the evidence doesn’t support.
 
 That’s what I’d want to come away with from an isolation exercise. The next operator can pick up the shift, and the engineer investigating the incident can still build a timeline.
 
