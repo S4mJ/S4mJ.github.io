@@ -1,6 +1,6 @@
 ---
 layout: jj
-title: About Samuel Jones
+title: About
 permalink: /about/
 excerpt: How I moved from penetration testing and cloud security into OT cybersecurity, and why I write as joblessjeffery.
 ---
